@@ -37,11 +37,9 @@
 - Evaluate a maintained date/time crate jointly with fellowship-libs; replacing
   Chrono only in this app would not remove the shared theme dependency.
 
-## Current publication blocker
+## Licensing resolution
 
-`fellowship-theme` v0.6.0 (from fellowship-libs commit `2a334bf`) has no
-`license` manifest field, and fellowship-libs has no repository `LICENSE` file.
-Its license must be chosen and recorded by the FellowshipOS owner before the
-signed apt package is published. Do not silence cargo-deny's `unlicensed` error
-with an assumed license or exception. Technical dependency advisories are
-otherwise resolved in the release candidate.
+FellowshipOS assigned MIT licensing to fellowship-libs on 2026-12-05. The root
+LICENSE and per-crate metadata were released as `fellowship-libs v0.6.1`
+(`a1dfe2f75f94e83e28866f056f731794f7462a38`), and Notepad pins that tag.
+No cargo-deny license exception is used.

@@ -958,8 +958,8 @@ dependencies = [
 
 [[package]]
 name = "fellowship-theme"
-version = "0.6.0"
-source = "git+https://github.com/slackerchris/fellowship-libs?tag=v0.6.0#2a334bf502948484b1dd65359350036ac540567c"
+version = "0.6.1"
+source = "git+https://github.com/slackerchris/fellowship-libs?tag=v0.6.1#a1dfe2f75f94e83e28866f056f731794f7462a38"
 dependencies = [
  "chrono",
  "serde",
@@ -3564,7 +3564,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix 1.1.4",
  "windows-sys 0.61.2",

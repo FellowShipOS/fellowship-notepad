@@ -14,7 +14,7 @@ repository = "https://github.com/slackerchris/fellowship-notepad"
 
 [workspace.dependencies]
 # Shared theme contract; never replace it with application-local theme files.
-fellowship-theme = { git = "https://github.com/slackerchris/fellowship-libs", tag = "v0.6.0" }
+fellowship-theme = { git = "https://github.com/slackerchris/fellowship-libs", tag = "v0.6.1" }
 
 [profile.release]
 lto = "thin"

@@ -17,7 +17,8 @@ Initial independent FellowshipOS application, derived from RusTXT v0.6.0
 - Use independent `fellowship-notepad` configuration, cache and recovery paths;
   no existing RusTXT or user document is silently overwritten.
 - Preserve upstream and vendored-component licensing and document the upstream
-  synchronization process.
+  synchronization process. Shared Fellowship libraries use their explicit MIT
+  `v0.6.1` release; no unlicensed dependency exception is needed.
 - Update rusqlite/libsqlite3-sys to the patched SQLite 3.54 line (Rust 1.89+),
   URL to 2.5.9+, and yanked transitive dependencies to supported releases before
   the first release.
