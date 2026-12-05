@@ -158,11 +158,7 @@ impl App {
                 self.menu = None;
                 self.submenu = None;
                 if self.doc().language().is_markdown() {
-                    self.markdown_mode = mode;
-                    if mode == crate::markdown::Mode::Preview {
-                        self.find_open = false;
-                        self.replace_open = false;
-                    }
+                    self.doc_mut().set_markdown_mode(mode);
                 }
                 if mode.shows_source() {
                     return operation::focus(super::EDITOR);
@@ -170,7 +166,7 @@ impl App {
             }
             Message::CycleMarkdown => {
                 if self.doc().language().is_markdown() {
-                    return self.update(Message::MarkdownMode(self.markdown_mode.next()));
+                    return self.update(Message::MarkdownMode(self.doc().markdown_mode().next()));
                 }
             }
             Message::SystemTheme(mode) => self.system_mode = mode,

@@ -8,6 +8,9 @@
 - Pick syntax-highlighting and Markdown-preview colors from the theme actually
   on screen, including the desktop's light/dark setting when following the
   system.
+- Remember an explicit per-tab language choice across restarts and recovery.
+- Keep the Markdown Source/Split/Preview mode per tab and remember it; editing
+  shortcuts no longer change hidden text while a tab shows only the preview.
 
 ## 0.1.0 — 2026-12-05
 

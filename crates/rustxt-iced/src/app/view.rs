@@ -279,7 +279,7 @@ impl App {
                         ..Default::default()
                     })
                     .into();
-            match self.markdown_mode {
+            match doc.markdown_mode() {
                 crate::markdown::Mode::Source => source,
                 crate::markdown::Mode::Preview => preview,
                 crate::markdown::Mode::Split => row![
@@ -338,7 +338,7 @@ impl App {
                         text(ending).size(CAPTION),
                         divider(),
                         text(if doc.language().is_markdown() {
-                            format!("Markdown · {}", self.markdown_mode.name())
+                            format!("Markdown · {}", doc.markdown_mode().name())
                         } else {
                             doc.language().name().into()
                         })

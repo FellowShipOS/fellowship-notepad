@@ -180,7 +180,6 @@ pub struct App {
     save_queue: std::collections::VecDeque<String>,
     window_size: iced::Size,
     modifiers: keyboard::Modifiers,
-    markdown_mode: crate::markdown::Mode,
     /// Light/dark preference reported by the desktop for `theme: system`.
     system_mode: iced::theme::Mode,
     markdown_items: Vec<iced::widget::markdown::Item>,
@@ -283,7 +282,6 @@ impl App {
             save_queue: std::collections::VecDeque::new(),
             window_size,
             modifiers: keyboard::Modifiers::default(),
-            markdown_mode: crate::markdown::Mode::Source,
             system_mode: iced::theme::Mode::None,
             markdown_items: Vec::new(),
             markdown_key: None,
@@ -370,6 +368,11 @@ impl App {
             self.markdown_key = None;
             return;
         }
+        if self.doc().preview_only() {
+            // The source and its find bar are hidden while previewing.
+            self.find_open = false;
+            self.replace_open = false;
+        }
         let doc = self.doc();
         if !doc.language().is_markdown() {
             self.markdown_items.clear();
@@ -435,6 +438,23 @@ impl App {
                     | Message::NextTab(_)
                     | Message::New
                     | Message::Open
+            )
+        {
+            return Task::none();
+        }
+        // Preview hides the editor; shortcuts must not change text unseen.
+        if self
+            .docs
+            .get(self.active)
+            .is_some_and(Document::preview_only)
+            && matches!(
+                message,
+                Message::Action(_)
+                    | Message::Undo(_)
+                    | Message::Paste
+                    | Message::Pasted(_)
+                    | Message::Delete
+                    | Message::Date
             )
         {
             return Task::none();

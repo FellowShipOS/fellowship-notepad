@@ -19,6 +19,19 @@ impl Mode {
         }
     }
 
+    /// Stable identifier for the recovery database.
+    pub fn id(self) -> &'static str {
+        match self {
+            Self::Source => "source",
+            Self::Split => "split",
+            Self::Preview => "preview",
+        }
+    }
+
+    pub fn from_id(id: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|mode| mode.id() == id)
+    }
+
     pub fn next(self) -> Self {
         match self {
             Self::Source => Self::Split,
@@ -55,6 +68,10 @@ mod tests {
         assert_eq!(Mode::Split.next(), Mode::Preview);
         assert_eq!(Mode::Preview.next(), Mode::Source);
         assert!(Mode::Split.shows_source());
+        for mode in Mode::ALL {
+            assert_eq!(Mode::from_id(mode.id()), Some(mode));
+        }
+        assert_eq!(Mode::from_id("bogus"), None);
     }
 
     #[test]

@@ -155,7 +155,7 @@ impl App {
                     Message::Wrap(_) => self.config.editor.word_wrap,
                     Message::Syntax(_) => self.config.programming.syntax_highlighting,
                     Message::Language(id) => self.doc().language().id() == id,
-                    Message::MarkdownMode(mode) => self.markdown_mode == *mode,
+                    Message::MarkdownMode(mode) => self.doc().markdown_mode() == *mode,
                     _ => false,
                 };
                 let check: Element<'_, Message> = if checked {

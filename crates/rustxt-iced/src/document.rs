@@ -1,5 +1,5 @@
 //! Editor state and compact undo records, independent of the window widgets.
-use crate::language::Language;
+use crate::{language::Language, markdown};
 use iced::widget::text_editor::{Action, Content, Cursor, Edit, Motion, Position};
 use rustxt_core::{files, storage::DocumentState};
 use serde::{Deserialize, Serialize};
@@ -70,6 +70,21 @@ fn scroll_key(id: &str) -> String {
     format!("iced-scroll:{id}")
 }
 
+/// Per-tab presentation: an explicit language choice and the Markdown mode.
+/// Stored as `<prefix>:<id>` so closing or deleting the tab removes it too.
+fn presentation_key(id: &str) -> String {
+    format!("notepad-view:{id}")
+}
+
+#[derive(Debug, Default, Serialize, Deserialize, PartialEq)]
+struct Presentation {
+    /// Only an explicit choice is stored; detected languages follow the name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    language: Option<String>,
+    #[serde(default)]
+    markdown: String,
+}
+
 fn encode_scroll((line, vertical, horizontal): Scroll) -> String {
     format!("{line} {vertical} {horizontal}")
 }
@@ -87,6 +102,9 @@ pub struct Document {
     language: Language,
     /// An explicit selection survives Save As; detection updates unselected tabs.
     language_locked: bool,
+    markdown_mode: markdown::Mode,
+    /// Language or Markdown mode changed since the last view-state write.
+    presentation_dirty: bool,
     pub content: Content,
     undo: Vec<Change>,
     redo: Vec<Change>,
@@ -145,6 +163,17 @@ impl Document {
             storage.set_state(&scroll_key(&self.state.id), &encode_scroll(scroll))?;
             self.persisted_scroll = Some(scroll);
         }
+        if self.presentation_dirty {
+            let presentation = Presentation {
+                language: self.language_locked.then(|| self.language.id().to_owned()),
+                markdown: self.markdown_mode.id().to_owned(),
+            };
+            storage.set_state(
+                &presentation_key(&self.state.id),
+                &serde_json::to_string(&presentation).map_err(|e| e.to_string())?,
+            )?;
+            self.presentation_dirty = false;
+        }
         self.view_dirty = false;
         Ok(())
     }
@@ -179,6 +208,17 @@ impl Document {
             self.restore_scroll = Some(scroll);
             self.persisted_scroll = Some(scroll);
         }
+        if let Some(saved) = storage.get_state(&presentation_key(&self.state.id))? {
+            if let Ok(presentation) = serde_json::from_str::<Presentation>(&saved) {
+                if let Some(language) = presentation.language.and_then(|id| id.parse().ok()) {
+                    self.language = language;
+                    self.language_locked = true;
+                }
+                if let Some(mode) = markdown::Mode::from_id(&presentation.markdown) {
+                    self.markdown_mode = mode;
+                }
+            }
+        }
         Ok(())
     }
 
@@ -204,6 +244,8 @@ impl Document {
         Self {
             language,
             language_locked: false,
+            markdown_mode: markdown::Mode::default(),
+            presentation_dirty: false,
             char_count: state.content.chars().count(),
             state,
             content,
@@ -442,9 +484,29 @@ impl Document {
         self.language
     }
 
+    /// An explicit choice: kept across Save As and restored after a restart.
     pub fn set_language(&mut self, language: Language) {
         self.language = language;
         self.language_locked = true;
+        self.presentation_dirty = true;
+        self.view_dirty = true;
+    }
+
+    pub fn markdown_mode(&self) -> markdown::Mode {
+        self.markdown_mode
+    }
+
+    pub fn set_markdown_mode(&mut self, mode: markdown::Mode) {
+        if self.markdown_mode != mode {
+            self.markdown_mode = mode;
+            self.presentation_dirty = true;
+            self.view_dirty = true;
+        }
+    }
+
+    /// True while the source editor is hidden behind the Markdown preview.
+    pub fn preview_only(&self) -> bool {
+        self.language.is_markdown() && !self.markdown_mode.shows_source()
     }
 
     pub fn mark_saved(&mut self, state: DocumentState) {
@@ -810,6 +872,44 @@ mod tests {
             storage.get_state(&history_key(&doc.state.id)).unwrap(),
             blob
         );
+    }
+    #[test]
+    fn language_choice_and_markdown_mode_survive_recovery_per_tab() {
+        let dir = tempfile::tempdir().unwrap();
+        let storage = Storage::open(&dir.path().join("session.db")).unwrap();
+        let mut sql = doc("select 1;");
+        let mut notes = doc("# Notes");
+        sql.persist(&storage).unwrap();
+        notes.persist(&storage).unwrap();
+        assert_eq!(sql.language(), Language::PlainText, "untitled starts plain");
+
+        sql.set_language(Language::TSql);
+        notes.set_language(Language::Markdown);
+        notes.set_markdown_mode(markdown::Mode::Preview);
+        assert!(sql.view_dirty && notes.view_dirty);
+        sql.persist_view(&storage).unwrap();
+        notes.persist_view(&storage).unwrap();
+        assert!(notes.preview_only());
+        assert!(!sql.preview_only(), "modes belong to their own tab");
+
+        let restored: Vec<_> = storage
+            .restore_session()
+            .unwrap()
+            .documents
+            .into_iter()
+            .map(|state| {
+                let mut doc = Document::new(state);
+                doc.restore_history(&storage).unwrap();
+                doc
+            })
+            .collect();
+        let find = |id: &str| restored.iter().find(|d| d.state.id == id).unwrap();
+        let sql = find(&sql.state.id);
+        let notes = find(&notes.state.id);
+        assert_eq!(sql.language(), Language::TSql);
+        assert_eq!(sql.markdown_mode(), markdown::Mode::Source);
+        assert_eq!(notes.language(), Language::Markdown);
+        assert_eq!(notes.markdown_mode(), markdown::Mode::Preview);
     }
 }
 
