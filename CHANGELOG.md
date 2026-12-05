@@ -1,7 +1,15 @@
-# Fellowship Notepad changelog
+# Sting changelog
 
-## Unreleased
+## 0.2.0 — 2026-12-05
 
+Fellowship Notepad is now **Sting**.
+
+- Rename the application to Sting: package and command `sting`, app ID and
+  desktop file `org.fellowship.Sting`, and `~/.config/sting` /
+  `~/.local/share/sting`. Settings, themes and the recovery database in the
+  old `fellowship-notepad` directories are moved over on first start, so
+  open tabs and unsaved text carry across. `STING_DATA_DIR` replaces
+  `FELLOWSHIP_NOTEPAD_DATA_DIR`. The source repository keeps its name.
 - Remove RusTXT's Omarchy theme support. `system` is now the standalone
   default; existing `auto` and `omarchy` settings are read as `system`.
 - Open the View → Zoom submenu beside the widened View menu instead of over it.
