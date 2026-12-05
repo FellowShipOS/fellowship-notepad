@@ -1,3 +1,7 @@
+> Fellowship Notepad's initial UI changes retired the RusTXT reference images.
+> No stale references are retained. Generate a fresh set with the CI workflow's
+> `update_goldens` option, review it, and commit it before enabling comparisons.
+
 # Golden screenshots
 
 Reference captures for `tools/iced-golden-e2e.py` (`make goldens`): five UI

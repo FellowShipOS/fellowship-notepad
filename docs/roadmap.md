@@ -29,6 +29,8 @@
 
 ## Later, only when justified
 
+- Regenerate and review Notepad golden screenshots with CI's `update_goldens`
+  workflow; stale RusTXT references were removed rather than allowed to fail.
 - Additional syntax definitions through the language registry.
 - Markdown local-image loading and print-direct rendering after native tests.
 - Upstream updates through `UPSTREAM.md`, never a wholesale frontend rewrite.
