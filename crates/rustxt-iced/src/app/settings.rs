@@ -173,6 +173,7 @@ impl App {
                     return self.update(Message::MarkdownMode(self.markdown_mode.next()));
                 }
             }
+            Message::SystemTheme(mode) => self.system_mode = mode,
             Message::Theme(value) => {
                 self.config.appearance.theme = value;
                 return self.save_settings();

@@ -90,7 +90,10 @@ pub fn run() -> iced::Result {
                     .borrow_mut()
                     .take()
                     .expect("application initialized once"),
-                operation::focus(EDITOR),
+                Task::batch([
+                    operation::focus(EDITOR),
+                    iced::system::theme().map(Message::SystemTheme),
+                ]),
             )
         },
         App::update,
@@ -178,6 +181,8 @@ pub struct App {
     window_size: iced::Size,
     modifiers: keyboard::Modifiers,
     markdown_mode: crate::markdown::Mode,
+    /// Light/dark preference reported by the desktop for `theme: system`.
+    system_mode: iced::theme::Mode,
     markdown_items: Vec<iced::widget::markdown::Item>,
     /// Active document ID and content fingerprint used to cache native items.
     markdown_key: Option<(String, String)>,
@@ -279,6 +284,7 @@ impl App {
             window_size,
             modifiers: keyboard::Modifiers::default(),
             markdown_mode: crate::markdown::Mode::Source,
+            system_mode: iced::theme::Mode::None,
             markdown_items: Vec::new(),
             markdown_key: None,
         };
@@ -315,6 +321,13 @@ impl App {
     fn theme(&self) -> Option<Theme> {
         self.theme.clone()
     }
+    /// The theme actually on screen: the configured one, or what Iced picks
+    /// for the system preference when no palette or fixed mode is set.
+    fn shown_theme(&self) -> Theme {
+        self.theme
+            .clone()
+            .unwrap_or_else(|| <Theme as iced::theme::Base>::default(self.system_mode))
+    }
     fn subscription(&self) -> Subscription<Message> {
         let period = tick_period(
             &self.docs,
@@ -324,6 +337,7 @@ impl App {
         );
         Subscription::batch([
             iced::time::every(period).map(|_| Message::Tick),
+            iced::system::theme_changes().map(Message::SystemTheme),
             window::events().map(|(_, event)| Message::Window(event)),
             iced::event::listen_with(|event, status, _| {
                 if let Event::Keyboard(keyboard::Event::ModifiersChanged(modifiers)) = event {
@@ -462,6 +476,7 @@ impl App {
             | Message::Language(_)
             | Message::MarkdownMode(_)
             | Message::CycleMarkdown
+            | Message::SystemTheme(_)
             | Message::Theme(_)
             | Message::Font(_)
             | Message::ChooseFont

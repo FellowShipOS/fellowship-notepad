@@ -226,12 +226,10 @@ impl App {
                     .or_else(|| super::menus::editor_binding(press.key.as_ref(), press.modifiers))
                     .or_else(|| text_editor::Binding::from_key_press(press))
             });
-        let dark = self
-            .theme
-            .as_ref()
-            .map(|theme| theme.palette().background.r < 0.5)
-            .unwrap_or(true);
-        let highlight_theme = if dark {
+        // Match what is on screen, including the system setting when no
+        // palette is configured; Iced's own mode test uses luminance.
+        let shown_theme = self.shown_theme();
+        let highlight_theme = if iced::theme::Base::mode(&shown_theme) == iced::theme::Mode::Dark {
             iced::highlighter::Theme::Base16Ocean
         } else {
             iced::highlighter::Theme::InspiredGitHub
@@ -258,7 +256,7 @@ impl App {
             editor
         };
         let content: Element<'_, Message> = if doc.language().is_markdown() {
-            let preview_theme = self.theme.clone().unwrap_or(Theme::Light);
+            let preview_theme = shown_theme;
             let mut markdown_style = widget::markdown::Style::from_palette(preview_theme.palette());
             markdown_style.link_color = preview_theme.palette().primary;
             markdown_style.inline_code_color = colors.get(&preview_theme).foreground;
@@ -485,7 +483,8 @@ impl App {
                     Menu::Recent => (left + 262.0, 149.0),
                     Menu::Language => (left + 220.0, 111.0),
                     Menu::Markdown => (left + 220.0, 143.0),
-                    _ => (left + 134.0, 79.0),
+                    // Beside the 226 px View menu, like Language and Markdown view.
+                    _ => (left + 220.0, 79.0),
                 };
                 layers = layers.push(container(widget::opaque(self.menu_panel(submenu))).padding(
                     iced::Padding {

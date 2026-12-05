@@ -65,6 +65,8 @@ pub enum Message {
     Language(String),
     MarkdownMode(markdown::Mode),
     CycleMarkdown,
+    /// The desktop's light/dark preference, used when no palette is set.
+    SystemTheme(iced::theme::Mode),
     Theme(String),
     Font(String),
     ApplyFont,

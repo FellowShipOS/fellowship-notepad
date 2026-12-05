@@ -4,6 +4,10 @@
 
 - Remove RusTXT's Omarchy theme support. `system` is now the standalone
   default; existing `auto` and `omarchy` settings are read as `system`.
+- Open the View → Zoom submenu beside the widened View menu instead of over it.
+- Pick syntax-highlighting and Markdown-preview colors from the theme actually
+  on screen, including the desktop's light/dark setting when following the
+  system.
 
 ## 0.1.0 — 2026-12-05
 
