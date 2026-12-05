@@ -1,11 +1,11 @@
-# Builds RusTXT from the checked-out repository (used by the release
-# workflow). For the AUR, see ../aur/rustxt-bin/PKGBUILD.
-pkgname=rustxt
-pkgver=0.6.0
+# Builds Fellowship Notepad from the checked-out repository (used by the release
+# workflow). For the AUR, see ../aur/fellowship-notepad-bin/PKGBUILD.
+pkgname=fellowship-notepad
+pkgver=0.1.0
 pkgrel=1
-pkgdesc="Dead simple, recoverable text editor built with Rust and Iced"
+pkgdesc="Recoverable native text editor with syntax highlighting and Markdown preview"
 arch=('x86_64' 'aarch64')
-url="https://github.com/tsubaie/RusTXT"
+url="https://github.com/slackerchris/fellowship-notepad"
 license=('MIT')
 depends=('libxkbcommon' 'libxkbcommon-x11' 'wayland' 'libx11' 'libxcursor' 'libxi' 'fontconfig')
 optdepends=('xdg-desktop-portal: native file dialogs' 'noto-fonts: multilingual text')
@@ -21,14 +21,14 @@ _repo="$startdir/../.."
 
 build() {
   cd "$_repo"
-  cargo build --release --locked -p rustxt-iced
+  cargo build --release --locked -p fellowship-notepad
 }
 
 package() {
   cd "$_repo"
-  install -Dm755 target/release/rustxt-iced "$pkgdir/usr/bin/rustxt"
-  install -Dm644 data/com.tsubaie.rustxt.desktop "$pkgdir/usr/share/applications/com.tsubaie.rustxt.desktop"
-  install -Dm644 data/icons/com.tsubaie.rustxt.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/com.tsubaie.rustxt.png"
+  install -Dm755 target/release/fellowship-notepad "$pkgdir/usr/bin/fellowship-notepad"
+  install -Dm644 data/org.fellowship.Notepad.desktop "$pkgdir/usr/share/applications/org.fellowship.Notepad.desktop"
+  install -Dm644 data/icons/org.fellowship.Notepad.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/org.fellowship.Notepad.png"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
 }

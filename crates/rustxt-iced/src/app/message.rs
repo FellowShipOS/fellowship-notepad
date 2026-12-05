@@ -1,5 +1,6 @@
 //! Messages the UI emits and the menu identifiers they carry.
 
+use crate::markdown;
 use iced::{keyboard, widget::text_editor, window};
 use std::path::PathBuf;
 
@@ -11,6 +12,8 @@ pub enum Menu {
     Settings,
     Zoom,
     Recent,
+    Language,
+    Markdown,
 }
 #[derive(Debug, Clone)]
 pub enum Message {
@@ -58,6 +61,10 @@ pub enum Message {
     About,
     Wrap(bool),
     Status(bool),
+    Syntax(bool),
+    Language(String),
+    MarkdownMode(markdown::Mode),
+    CycleMarkdown,
     Theme(String),
     Font(String),
     ApplyFont,
@@ -73,6 +80,7 @@ pub enum Message {
     Date,
     Print,
     OpenLink(String),
+    OpenMarkdownLink(String),
     Window(window::Event),
 }
 

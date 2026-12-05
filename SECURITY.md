@@ -1,110 +1,86 @@
 # Security policy
 
-## Supported versions
+## Supported versions and reporting
 
-Only the latest release on the
-[releases page](https://github.com/tsubaie/RusTXT/releases/latest) receives
-fixes. There are no maintenance branches for older versions; a fix ships as a
-new release.
-
-## Reporting a vulnerability
-
-Please do not open a public issue for a security problem. Use GitHub's private
-vulnerability reporting for this repository:
-
-<https://github.com/tsubaie/RusTXT/security/advisories/new>
-
-Include the RusTXT version, the operating system, and steps to reproduce.
-Reports are acknowledged as soon as they are read; this is a one-person project
-with no fixed response window. When a fix is released the advisory is published
-with credit to the reporter unless they ask otherwise.
+Only the latest Fellowship Notepad release receives fixes. Please do not open a
+public issue for a suspected vulnerability; use [GitHub private vulnerability
+reporting](https://github.com/slackerchris/fellowship-notepad/security/advisories/new).
+Include the app version, operating system and reproduction steps. Reports are
+handled by the project maintainers as time permits; there is no fixed response
+window.
 
 ## Scope
 
-In scope:
-
-- The RusTXT application: file loading and saving, the recovery database,
-  configuration and theme parsing, single-instance forwarding, the print view,
-  and anything else reachable through a file, a command-line argument, or the
-  user interface.
-- The release packaging and the `install.sh` scripts in this repository.
-- The vendored Iced patches under `vendor/` (upstream Iced bugs should go to
-  Iced, but a patch that introduces a problem belongs here).
-
-Out of scope:
-
-- Problems that require an attacker to already have the user's account or write
-  access to the user's home directory. RusTXT stores its data as the user and
-  does not defend against the user's own account being compromised.
-- Vulnerabilities in the operating system, the desktop portal, the browser used
-  for printing, or third-party packagings not produced by this repository.
+In scope are file loading/saving, the recovery database, configuration/theme
+parsing, native Markdown rendering and links, single-instance forwarding,
+printing, release packaging and install scripts, and the vendored Iced patches.
+Problems requiring an attacker already to control the user's account or home
+directory are outside the application's trust boundary. Operating-system,
+portal, browser and unrelated third-party package vulnerabilities belong to
+those projects.
 
 ## Data handling
 
-Be aware of what RusTXT keeps on disk; it is written for recoverability, not
-for secrecy.
+Notepad is designed for recoverability, not secrecy.
 
-**Recovery database.** Every open tab is snapshotted to a SQLite database about
-250 ms after each edit. It lives at:
+### Recovery database
+
+Every open tab is snapshotted to SQLite about 250 ms after editing. Locations:
 
 | Platform | Location |
 |---|---|
-| Linux | `$XDG_DATA_HOME/rustxt/session.db`, by default `~/.local/share/rustxt/session.db` |
-| macOS | `~/.local/share/rustxt/session.db` |
-| Windows | `%LOCALAPPDATA%\rustxt\session.db` |
+| Linux | `$XDG_DATA_HOME/fellowship-notepad/session.db`, by default `~/.local/share/fellowship-notepad/session.db` |
+| macOS | `~/.local/share/fellowship-notepad/session.db` |
+| Windows | `%LOCALAPPDATA%\fellowship-notepad\session.db` |
 
-`RUSTXT_DATA_DIR` moves it. The database contains, in plaintext:
+`FELLOWSHIP_NOTEPAD_DATA_DIR` moves this directory for an isolated session.
+The plaintext database may contain unsaved text, snapshots of open files,
+bounded undo/redo edits (including deleted text), file paths, cursor/scroll
+positions and window geometry. Recently closed unsaved notes remain until
+**Discard changes and close** is confirmed; up to twenty closed saved files are
+remembered by path.
 
-- the full text of every unsaved note and of every open file as last snapshotted;
-- the undo/redo history of each tab (the changed spans, which together
-  reconstruct earlier versions of the text), up to roughly 8 MiB per tab;
-- the paths of open and recently closed files, cursor and scroll positions, and
-  window geometry;
-- recently closed tabs: unsaved notes are kept until *Discard changes and close*
-  is chosen; the twenty most recently closed saved files are remembered by path.
+The database and its directory are created owner-only (`0600`/`0700` on Unix).
+No encryption is provided. Anyone who can read the database can read its text.
+Permanent discard deletes the logical snapshot/history, but SQLite free pages
+may retain bytes until vacuumed or overwritten.
 
-Nothing in it is encrypted. Anyone who can read the file can read everything
-you typed, including text you later deleted while the undo history still holds
-it. *Discard changes and close* deletes a note's snapshot and its undo history
-from the database; SQLite may leave the bytes in free pages until the file is
-vacuumed or overwritten.
+Recovery persistence never writes the original document. Explicit saves use a
+temporary file and atomic rename, preserve permissions, write through symlinks,
+and refuse an unchanged-target save after an external change. The temporary
+file briefly exists beside the target.
 
-Starting with 0.6.0 the database is created with mode `0600` on Linux and
-macOS. Databases created by earlier releases keep whatever mode they were
-created with (the process umask, typically `0644`); run
-`chmod 600 ~/.local/share/rustxt/session.db*` once if that matters to you. On
-Windows the file inherits the permissions of `%LOCALAPPDATA%`, which is private
-to the user by default.
+### Configuration and custom themes
 
-**Configuration.** `config.toml` and custom themes contain only appearance
-settings and are written with the process umask.
+`config.toml` and custom standalone themes contain appearance and editor
+settings, written through the same atomic file helper. Fellowship shared themes
+remain owned by their existing Fellowship locations and are only read here.
 
-**Print view.** *File → Print…* writes the current document as HTML to
-`print.html` in the cache directory (`~/.cache/rustxt/` on Linux and macOS,
-`%LOCALAPPDATA%\rustxt\cache\` on Windows) and opens it in the default browser.
-The file is overwritten on the next print and is not deleted afterwards; delete
-it yourself if the document was sensitive. The browser may keep its own copies
-or history entries.
+### Print view
 
-**Saved files.** Saves go through a temporary file in the target directory and
-an atomic rename, preserving the original permissions and writing through
-symlinks. The temporary file briefly exists next to the target.
+**File → Print…** writes an escaped HTML copy in the cache directory with a
+random per-process filename. The file is created owner-only (`0600` on Unix),
+and print files older than one hour are pruned when a later print occurs. The
+default browser opens the local file only after the print command; it may keep
+its own history or copies. Delete a current print file if its text is sensitive.
 
-**Network.** The application makes no network requests. The About dialog opens
-the releases page in the browser only when you click the link. The updater
-that existed in the GTK-era releases is removed.
+### Network and external links
+
+The editor makes no background network requests and does not fetch Markdown
+images. The About dialog and Markdown preview open external links only after a
+click. Markdown links are restricted to HTTP, HTTPS and mailto; file, script,
+relative and application-specific schemes are rejected. The browser's own
+network/privacy behavior then applies. The optional `install.sh` downloads a
+release only when the user explicitly runs it.
 
 ## Release integrity
 
-Every release ships a `SHA256SUMS` file; verify downloads against it. Build
-provenance attestations for the release artifacts are being added to the
-release workflow; where present they let you confirm that an artifact was built
-by this repository's workflow from a given commit.
+GitHub releases carry `SHA256SUMS` and workflow build-provenance attestations.
+Standalone Windows executables are unsigned; macOS bundles are ad-hoc signed,
+not notarized; standalone Linux packages are checksum-verified rather than
+individually code-signed.
 
-Binaries are **not** code-signed with a developer certificate: Windows
-executables are unsigned, and macOS bundles are ad-hoc signed and not notarized.
-A checksum match confirms the download is the one the release workflow
-produced; it does not vouch for the identity of the publisher the way a signed
-binary would. Linux packages (`.deb`, `.rpm`, `.pkg.tar.zst`) are likewise
-unsigned and are meant to be installed from the release page after checking the
-checksum.
+FellowshipOS Desktop's separately built `fellowship-notepad` .deb is distributed
+through the existing signed apt repository. Apt verifies the repository's
+signed package index and package hashes. That repository signature is distinct
+from per-binary developer signing.

@@ -4,11 +4,11 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Toolkit-independent core of RusTXT: documents, recovery storage, configuration, themes"
+description = "Toolkit-independent core of Fellowship Notepad: documents, recovery storage, configuration, themes"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
-toml = "0.9"
+toml = "1.2"
 rusqlite = { version = "0.37", features = ["bundled"] }
 tempfile = "3"
 uuid = { version = "1", features = ["v4"] }

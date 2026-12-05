@@ -1,0 +1,25 @@
+# FellowshipOS contributors; derived from RusTXT by Talal A. Alsubaie
+# AUR package installing the prebuilt release binary. The release workflow
+# fills pkgver and sha256sums and attaches the result to each GitHub release.
+pkgname=fellowship-notepad-bin
+_pkgname=fellowship-notepad
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc="Recoverable native text editor with syntax highlighting and Markdown preview"
+arch=('x86_64')
+url="https://github.com/slackerchris/fellowship-notepad"
+license=('MIT')
+depends=('libxkbcommon' 'libxkbcommon-x11' 'wayland' 'libx11' 'libxcursor' 'libxi' 'fontconfig')
+optdepends=('xdg-desktop-portal: native file dialogs' 'noto-fonts: multilingual text')
+provides=('fellowship-notepad')
+conflicts=('fellowship-notepad')
+source=("$url/releases/download/v$pkgver/fellowship-notepad-$pkgver-x86_64-linux.tar.gz")
+sha256sums=('@SHA256@')
+
+package() {
+  cd "$srcdir/fellowship-notepad-$pkgver"
+  install -Dm755 fellowship-notepad "$pkgdir/usr/bin/fellowship-notepad"
+  install -Dm644 org.fellowship.Notepad.desktop "$pkgdir/usr/share/applications/org.fellowship.Notepad.desktop"
+  install -Dm644 org.fellowship.Notepad.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/org.fellowship.Notepad.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$_pkgname/LICENSE"
+}

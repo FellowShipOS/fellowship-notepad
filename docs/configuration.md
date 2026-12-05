@@ -1,48 +1,52 @@
 # Configuration
 
-RusTXT keeps one configuration file. It is written with comments on first
-launch, kept in sync with the Settings dialog, and re-read immediately when
-edited by hand (the configuration directory, the themes directory, and the
-Omarchy theme directory are watched while the app runs).
+Fellowship Notepad keeps one watched TOML configuration file. It is written
+with comments on first launch, kept in sync with Settings, and re-read when
+edited by hand. Syntax highlighting and language selection do not change the
+file's contents or encoding.
 
 ## File locations
 
-| Platform | Configuration | Custom themes | Recovery database | Cache (print view) |
+| Platform | Configuration | Custom standalone themes | Recovery database | Cache (print view) |
 |---|---|---|---|---|
-| Linux | `$XDG_CONFIG_HOME/rustxt/config.toml` (default `~/.config/rustxt/config.toml`) | `~/.config/rustxt/themes/` | `$XDG_DATA_HOME/rustxt/session.db` (default `~/.local/share/rustxt/session.db`) | `$XDG_CACHE_HOME/rustxt/` (default `~/.cache/rustxt/`) |
-| macOS | `~/.config/rustxt/config.toml` | `~/.config/rustxt/themes/` | `~/.local/share/rustxt/session.db` | `~/.cache/rustxt/` |
-| Windows | `%APPDATA%\rustxt\config.toml` | `%APPDATA%\rustxt\themes\` | `%LOCALAPPDATA%\rustxt\session.db` | `%LOCALAPPDATA%\rustxt\cache\` |
+| Linux | `$XDG_CONFIG_HOME/fellowship-notepad/config.toml` (default `~/.config/fellowship-notepad/config.toml`) | `~/.config/fellowship-notepad/themes/` | `$XDG_DATA_HOME/fellowship-notepad/session.db` (default `~/.local/share/fellowship-notepad/session.db`) | `$XDG_CACHE_HOME/fellowship-notepad/` |
+| macOS | `~/.config/fellowship-notepad/config.toml` | `~/.config/fellowship-notepad/themes/` | `~/.local/share/fellowship-notepad/session.db` | `~/.cache/fellowship-notepad/` |
+| Windows | `%APPDATA%\fellowship-notepad\config.toml` | `%APPDATA%\fellowship-notepad\themes\` | `%LOCALAPPDATA%\fellowship-notepad\session.db` | `%LOCALAPPDATA%\fellowship-notepad\cache\` |
 
-macOS deliberately uses the same dotfile layout as Linux. `XDG_*` variables are
-honoured on every platform when set to an absolute path; `HOME` (or
-`USERPROFILE`) is the fallback base.
-
-`RUSTXT_DATA_DIR=<dir>` overrides the recovery database directory only, on all
-platforms. It is the way to start a separate session for testing:
+macOS deliberately uses the same dotfile layout as Linux. Absolute `XDG_*`
+overrides are honored. `FELLOWSHIP_NOTEPAD_DATA_DIR=<dir>` overrides only the
+recovery database directory, which is useful for an isolated test session:
 
 ```sh
-RUSTXT_DATA_DIR=/tmp/rustxt-review rustxt
+FELLOWSHIP_NOTEPAD_DATA_DIR=/tmp/notepad-review fellowship-notepad README.md
 ```
 
-If the editor's previous `rustpad` configuration or data directory exists and
-the `rustxt` one does not, it is renamed on first start so nothing is lost.
+Notepad does not share, rename, or overwrite RusTXT's configuration or session
+database. Session snapshots and history belong to Notepad's own private storage;
+they are not a mechanism for saving changes into the user's original files.
 
 ## Keys
 
-All keys are optional. Missing sections and keys take the defaults below;
-unknown keys are ignored. If the file cannot be parsed the app runs with the
-defaults and reports the parse error instead of silently falling back.
+All keys are optional. Missing sections and keys take these defaults; unknown
+keys are ignored for forward compatibility. A parse error is reported rather
+than silently replaced with a new file.
 
-| Key | Type | Default | Allowed values | Notes |
-|---|---|---|---|---|
-| `appearance.theme` | string | `"auto"` | `"auto"`, `"system"`, `"light"`, `"dark"`, `"omarchy"`, or the name of a file in `themes/` without `.toml` | `"auto"` uses the Omarchy theme when `colors.toml` is present and the system light/dark setting otherwise. Blank is treated as `"auto"`. A custom name that cannot be loaded falls back to the system mode with a note in Settings. |
-| `appearance.zoom` | integer | `100` | `10`–`500` | Editor zoom in percent. Values outside the range are clamped on load. |
-| `editor.word_wrap` | boolean | `true` | `true`, `false` | |
-| `editor.font` | string | `""` | `"<family> <size>"` or `""` | See [Font](#font). |
-| `window.status_bar` | boolean | `true` | `true`, `false` | |
-| `window.title_bar` | string | `"auto"` | `"auto"`, `"show"`, `"hide"` | `"auto"` hides the native title bar on tiling compositors such as Hyprland and keeps it elsewhere; the other two force it. Lowercase only. |
+| Key | Type | Standalone default | Allowed values / behavior |
+|---|---|---|---|
+| `appearance.theme` | string | `"auto"` | `"auto"`, `"system"`, `"light"`, `"dark"`, `"omarchy"`, a custom filename stem, and `"fellowship"` in an integrated build |
+| `appearance.zoom` | integer | `100` | `10`–`500` percent, clamped |
+| `editor.word_wrap` | boolean | `true` | Wrap long lines at the editor width |
+| `editor.font` | string | `""` | One family and optional size, such as `"JetBrains Mono 12"`; empty follows system monospace |
+| `programming.syntax_highlighting` | boolean | `true` | Native syntax colors; also available under View |
+| `window.status_bar` | boolean | `true` | Position, characters, zoom, line ending, language and encoding |
+| `window.title_bar` | string | `"auto"` | `"auto"`, `"show"`, `"hide"`; auto hides native decorations on recognized tiling compositors |
 
-A complete file with the defaults:
+A new Fellowship-feature configuration defaults to `appearance.theme =
+"fellowship"`. Existing configurations are not rewritten to change that
+choice. A standalone build asked for `fellowship` reports the unavailable
+integration and uses the system theme instead.
+
+Default standalone configuration:
 
 ```toml
 [appearance]
@@ -53,6 +57,9 @@ zoom = 100
 word_wrap = true
 font = ""
 
+[programming]
+syntax_highlighting = true
+
 [window]
 status_bar = true
 title_bar = "auto"
@@ -60,38 +67,31 @@ title_bar = "auto"
 
 ### Font
 
-`editor.font` is a single font family name followed by a size, separated by a
-space, for example `"JetBrains Mono 12"` or `"Fira Code 11"`. The app splits the
-string at the last space:
+`editor.font` is one family name followed optionally by a point size. The last
+space separates a numeric size; family names may themselves contain spaces.
+Only one family is selected (a comma-separated list is not supported). Glyphs
+it lacks are supplied by native system font fallback. The default is the system
+monospace face at about 11 pt. Fellowship builds use the shared desktop font
+for interface text and retain the editor's monospace setting.
 
-- The part before it is the family name (spaces inside the family name are fine).
-- The part after it must parse as a number and is the size in points; it is
-  converted to pixels (×4/3) and clamped to 6–96 px.
-- If the trailing word is not a number, the whole string is used as the family
-  name at the default size.
-- An empty string uses the system monospace font (`fc-match monospace` on
-  Linux, the toolkit's monospace default elsewhere) at the default size of
-  15 px (about 11 pt).
+## Themes and runtime changes
 
-Only one family is honoured. If a comma-separated list such as
-`"Fira Code, Amiri 12"` is given, everything after the first comma is ignored.
-Scripts the chosen family does not cover (Arabic, emoji, …) are rendered with
-whatever fallback fonts the text engine finds on the system; there is no
-setting to pick the fallback face.
+`system`, `light` and `dark` are built in. `auto` follows Omarchy when its
+theme state is available and the system preference otherwise. `omarchy` reads
+`fellowship-notepad.toml` inside `~/.local/state/omarchy/current/theme/` when
+present, then derives a palette from `colors.toml` otherwise.
 
-## Themes
+In a Fellowship build, `fellowship` calls the tag-pinned shared
+`fellowship-theme` crate. Applying a theme, light/dark mode, font or icon choice
+in Settings or Theme Studio is polled by the existing application timer;
+colors and mode are reloaded without restarting. This does not modify the
+shared theme format or send compositor commands.
 
-`"system"`, `"light"` and `"dark"` are built in. `"omarchy"` reads the active
-[Omarchy](https://omarchy.org) theme: `rustxt.toml` inside
-`~/.local/state/omarchy/current/theme/` if the theme ships one, otherwise a
-palette derived from that directory's `colors.toml`. The app re-themes as soon
-as `omarchy theme set` switches the directory.
-
-A custom theme is a TOML file in the themes directory. Set `theme` to its file
-name without the extension:
+A custom standalone theme is a TOML file in the themes directory. Set `theme`
+to its filename without `.toml`:
 
 ```toml
-# ~/.config/rustxt/themes/solarized.toml
+# ~/.config/fellowship-notepad/themes/solarized.toml
 mode = "dark"            # required: "dark" or "light"
 background = "#002b36"   # required
 foreground = "#839496"   # required
@@ -99,10 +99,22 @@ accent = "#b58900"       # optional, as are the rest
 muted = "#586e75"
 selection = "#073642"
 border = "#073642"
-chrome = "#00212b"       # tab strip and window
+chrome = "#00212b"       # tabs and window chrome
 menu = "#073642"         # menus and popups
 ```
 
-`mode`, `background` and `foreground` are required; a theme missing any of
-them is rejected and the app falls back to the system mode. Omitted optional
-colours are derived from the required ones.
+Invalid custom themes are reported and fall back to the system mode. Changes
+to custom theme files and the configuration apply while the app runs.
+
+## Languages and Markdown
+
+Language is detected from the filename and can be overridden per tab under
+**View → Language**. Explicit T-SQL and PL/SQL choices share the native SQL
+lexer; generic `.sql` files remain SQL rather than being assigned a vendor
+dialect. The registry is `crates/rustxt-iced/src/language.rs`.
+
+Markdown files offer **Source**, **Split**, and **Preview** under **View →
+Markdown view**. `Ctrl+Shift+M` cycles modes. Preview uses native parsed Iced
+widgets and supports headings, emphasis, lists, tables, quotes and code blocks.
+It does not fetch remote images. Clicking links is restricted to HTTP, HTTPS
+and mailto; local paths and script/file schemes are rejected.

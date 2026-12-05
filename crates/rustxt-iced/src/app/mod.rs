@@ -1,9 +1,4 @@
-use crate::{
-    document::Document,
-    instance::Instance,
-    platform::{system_font, system_ui_font},
-    search::Search,
-};
+use crate::{document::Document, instance::Instance, platform::system_font, search::Search};
 use iced::{
     keyboard::{self, key::Named, Key},
     widget::operation,
@@ -33,6 +28,8 @@ mod message;
 mod settings;
 mod view;
 
+#[cfg(not(feature = "fellowship"))]
+use crate::platform::system_ui_font;
 use menus::shortcut;
 pub use message::{Menu, Message};
 use settings::DEFAULT_FONT_SIZE;
@@ -58,9 +55,9 @@ pub fn run() -> iced::Result {
         Ok(Some(instance)) => instance,
         Ok(None) => return Ok(()),
         Err(error) => {
-            eprintln!("RusTXT: {error}");
+            eprintln!("Fellowship Notepad: {error}");
             rfd::MessageDialog::new()
-                .set_title("RusTXT could not start")
+                .set_title("Fellowship Notepad could not start")
                 .set_description(&error)
                 .set_level(rfd::MessageLevel::Error)
                 .show();
@@ -70,9 +67,9 @@ pub fn run() -> iced::Result {
     let app = match App::new(paths, arguments, instance) {
         Ok(app) => app,
         Err(error) => {
-            eprintln!("RusTXT: {error}");
+            eprintln!("Fellowship Notepad: {error}");
             rfd::MessageDialog::new()
-                .set_title("RusTXT could not start")
+                .set_title("Fellowship Notepad could not start")
                 .set_description(&error)
                 .set_level(rfd::MessageLevel::Error)
                 .show();
@@ -107,9 +104,17 @@ pub fn run() -> iced::Result {
         min_size: Some(iced::Size::new(540.0, 360.0)),
         decorations,
         exit_on_close_request: false,
+        #[cfg(target_os = "linux")]
+        platform_specific: window::settings::PlatformSpecific {
+            application_id: "org.fellowship.Notepad".into(),
+            ..Default::default()
+        },
         ..Default::default()
     })
     .settings(iced::Settings {
+        #[cfg(feature = "fellowship")]
+        default_font: crate::fellowship::default_font(),
+        #[cfg(not(feature = "fellowship"))]
         default_font: system_ui_font()
             .map(|family| Font::with_name(Box::leak(family.into_boxed_str())))
             .unwrap_or_default(),
@@ -172,12 +177,21 @@ pub struct App {
     save_queue: std::collections::VecDeque<String>,
     window_size: iced::Size,
     modifiers: keyboard::Modifiers,
+    markdown_mode: crate::markdown::Mode,
+    markdown_items: Vec<iced::widget::markdown::Item>,
+    /// Active document ID and content fingerprint used to cache native items.
+    markdown_key: Option<(String, String)>,
 }
 
 impl App {
     fn new(paths: Paths, arguments: Vec<PathBuf>, instance: Instance) -> Result<Self, String> {
-        let loaded = config::load(&paths);
+        #[cfg_attr(not(feature = "fellowship"), allow(unused_mut))]
+        let mut loaded = config::load(&paths);
         if !paths.config_file().exists() {
+            #[cfg(feature = "fellowship")]
+            {
+                loaded.config.appearance.theme = "fellowship".into();
+            }
             config::save(&paths, &loaded.config)?;
         }
         let storage = Storage::open(&paths.session_db())?;
@@ -264,6 +278,9 @@ impl App {
             save_queue: std::collections::VecDeque::new(),
             window_size,
             modifiers: keyboard::Modifiers::default(),
+            markdown_mode: crate::markdown::Mode::Source,
+            markdown_items: Vec::new(),
+            markdown_key: None,
         };
         for path in arguments {
             app.open_path(path);
@@ -277,6 +294,7 @@ impl App {
         app.persist()?;
         app.apply_appearance();
         app.selection = app.doc().selected_range();
+        app.sync_markdown();
         Ok(app)
     }
     fn colors(&self) -> crate::style::Resolver<'_> {
@@ -287,12 +305,12 @@ impl App {
             .get(self.active)
             .map(|d| {
                 format!(
-                    "{}{} — RusTXT",
+                    "{}{} — Fellowship Notepad",
                     if d.state.dirty { "*" } else { "" },
                     d.state.title
                 )
             })
-            .unwrap_or_else(|| "RusTXT".into())
+            .unwrap_or_else(|| "Fellowship Notepad".into())
     }
     fn theme(&self) -> Option<Theme> {
         self.theme.clone()
@@ -331,6 +349,25 @@ impl App {
             }),
         ])
     }
+    /// Re-parse only when the active Markdown document's recovered text changes.
+    fn sync_markdown(&mut self) {
+        if self.docs.is_empty() {
+            self.markdown_items.clear();
+            self.markdown_key = None;
+            return;
+        }
+        let doc = self.doc();
+        if !doc.language().is_markdown() {
+            self.markdown_items.clear();
+            self.markdown_key = None;
+            return;
+        }
+        let key = (doc.state.id.clone(), doc.fingerprint().to_owned());
+        if self.markdown_key.as_ref() != Some(&key) {
+            self.markdown_items = iced::widget::markdown::parse(&doc.state.content).collect();
+            self.markdown_key = Some(key);
+        }
+    }
     fn doc(&self) -> &Document {
         &self.docs[self.active]
     }
@@ -356,6 +393,7 @@ impl App {
             return Task::none();
         }
         let task = self.handle(message);
+        self.sync_markdown();
         if let Some(doc) = self.docs.get(self.active) {
             self.selection = doc.selected_range();
             if self.find_open {
@@ -420,6 +458,10 @@ impl App {
             | Message::Settings
             | Message::Wrap(_)
             | Message::Status(_)
+            | Message::Syntax(_)
+            | Message::Language(_)
+            | Message::MarkdownMode(_)
+            | Message::CycleMarkdown
             | Message::Theme(_)
             | Message::Font(_)
             | Message::ChooseFont
@@ -447,7 +489,8 @@ impl App {
             | Message::GoTo
             | Message::GoLine(_)
             | Message::Go
-            | Message::OpenLink(_) => self.update_dialogs(message),
+            | Message::OpenLink(_)
+            | Message::OpenMarkdownLink(_) => self.update_dialogs(message),
         }
     }
 }

@@ -7,8 +7,8 @@ use crate::{
 };
 use iced::{
     widget::{
-        self, button, column, container, pick_list, row, scrollable, space, text, text_input,
-        toggler,
+        self, button, column, container, operation, pick_list, row, scrollable, space, text,
+        text_input, toggler,
     },
     window, Element, Fill, Font, Task, Theme,
 };
@@ -20,7 +20,33 @@ pub(super) const DEFAULT_FONT_SIZE: u32 = 11;
 
 impl App {
     pub(super) fn apply_appearance(&mut self) {
-        let resolved = config::resolve_theme(&self.config.appearance.theme, &self.paths);
+        #[cfg(feature = "fellowship")]
+        let fellowship_palette =
+            (self.config.appearance.theme == "fellowship").then(crate::fellowship::palette);
+        let resolved = if self.config.appearance.theme == "fellowship" {
+            #[cfg(feature = "fellowship")]
+            {
+                config::ResolvedTheme {
+                    requested: "fellowship".into(),
+                    source: "fellowship".into(),
+                    mode: fellowship_theme::mode().to_string(),
+                    palette: fellowship_palette,
+                    note: None,
+                }
+            }
+            #[cfg(not(feature = "fellowship"))]
+            {
+                config::ResolvedTheme {
+                    requested: "fellowship".into(),
+                    source: "fallback".into(),
+                    mode: "system".into(),
+                    palette: None,
+                    note: Some("Fellowship integration is unavailable in this standalone build; using the system theme".into()),
+                }
+            }
+        } else {
+            config::resolve_theme(&self.config.appearance.theme, &self.paths)
+        };
         if let Some(note) = resolved.note.clone() {
             self.report(Err(note));
         }
@@ -34,7 +60,7 @@ impl App {
             }
             .palette();
             Some(Theme::custom(
-                "RusTXT",
+                "Fellowship Notepad",
                 iced::theme::Palette {
                     background: p.background.parse().ok().unwrap_or(base.background),
                     text: p.foreground.parse().ok().unwrap_or(base.text),
@@ -112,6 +138,40 @@ impl App {
                 self.submenu = None;
                 self.config.window.status_bar = value;
                 return self.save_settings();
+            }
+            Message::Syntax(value) => {
+                self.menu = None;
+                self.submenu = None;
+                self.config.programming.syntax_highlighting = value;
+                return self.save_settings();
+            }
+            Message::Language(value) => {
+                self.menu = None;
+                self.submenu = None;
+                match value.parse() {
+                    Ok(language) => self.doc_mut().set_language(language),
+                    Err(error) => self.report(Err(error)),
+                }
+                return operation::focus(super::EDITOR);
+            }
+            Message::MarkdownMode(mode) => {
+                self.menu = None;
+                self.submenu = None;
+                if self.doc().language().is_markdown() {
+                    self.markdown_mode = mode;
+                    if mode == crate::markdown::Mode::Preview {
+                        self.find_open = false;
+                        self.replace_open = false;
+                    }
+                }
+                if mode.shows_source() {
+                    return operation::focus(super::EDITOR);
+                }
+            }
+            Message::CycleMarkdown => {
+                if self.doc().language().is_markdown() {
+                    return self.update(Message::MarkdownMode(self.markdown_mode.next()));
+                }
             }
             Message::Theme(value) => {
                 self.config.appearance.theme = value;
@@ -208,10 +268,13 @@ impl App {
             .into_iter()
             .map(str::to_owned)
             .collect();
+        #[cfg(feature = "fellowship")]
+        themes.insert(0, "fellowship".into());
         themes.extend(self.custom_themes.iter().cloned());
         let choice = |value: &str| Choice {
             value: value.to_owned(),
             label: match value {
+                "fellowship" => "Fellowship",
                 "auto" => "Automatic",
                 "system" => "System",
                 "light" => "Light",
@@ -243,6 +306,7 @@ impl App {
         let theme_choice = |value: &str| {
             let mut result = choice(value);
             result.label = match value {
+                "fellowship" => "Follow FellowshipOS theme".into(),
                 "auto" if self.paths.omarchy_available() => "Automatic (Omarchy theme)".into(),
                 "auto" => "Automatic (system setting)".into(),
                 "system" => "Use system setting".into(),
@@ -376,6 +440,17 @@ impl App {
                             .size(24)
                             .style(toggle_style)
                             .on_toggle(Message::Wrap)
+                            .into()
+                    ),
+                    separator(),
+                    setting(
+                        colors,
+                        "Syntax highlighting",
+                        "Native colors for programming languages and Markdown; language is selectable per tab in View".into(),
+                        toggler(self.config.programming.syntax_highlighting)
+                            .size(24)
+                            .style(toggle_style)
+                            .on_toggle(Message::Syntax)
                             .into()
                     ),
                     separator(),

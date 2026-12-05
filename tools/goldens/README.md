@@ -32,7 +32,7 @@ comparison path.
 
 Locally, `make goldens-update` rewrites the files from your own machine, and
 `make goldens` compares against them. One run at a time: the sandbox lives at
-a fixed path (`/tmp/rustxt-golden`), because the Settings panel prints the
+a fixed path (`/tmp/fellowship-notepad-golden`), because the Settings panel prints the
 configuration paths, so concurrent runs would share one app instance.
 
 The comparison is not part of `make e2e` or `make check`. CI runs it after

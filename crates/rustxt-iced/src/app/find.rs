@@ -36,6 +36,11 @@ impl App {
             }
             Message::Find(replace) => {
                 self.menu = None;
+                if self.doc().language().is_markdown()
+                    && self.markdown_mode == crate::markdown::Mode::Preview
+                {
+                    self.markdown_mode = crate::markdown::Mode::Split;
+                }
                 let selection = self.doc().selected_range();
                 let selected = &self.doc().state.content[selection];
                 if !selected.is_empty() && !selected.contains('\n') {

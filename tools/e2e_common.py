@@ -105,7 +105,7 @@ def log_tail(log, lines=40):
     return ('\n--- app log ---\n' + '\n'.join(text)) if text else ''
 
 
-def sandbox_env(root, data_dir='data/rustxt', scale=None):
+def sandbox_env(root, data_dir='data/fellowship-notepad', scale=None):
     """Environment isolating config, data and session state under `root`."""
     root = Path(root)
     env = dict(os.environ)
@@ -113,7 +113,7 @@ def sandbox_env(root, data_dir='data/rustxt', scale=None):
         env[f'XDG_{kind}_HOME'] = str(root / kind.lower())
     env['APPDATA'] = str(root / 'config')
     env['LOCALAPPDATA'] = str(root / 'local')
-    env['RUSTXT_DATA_DIR'] = str(root / data_dir)
+    env['FELLOWSHIP_NOTEPAD_DATA_DIR'] = str(root / data_dir)
     env.pop('WAYLAND_DISPLAY', None)
     env['WINIT_UNIX_BACKEND'] = 'x11'
     if scale is not None:
@@ -124,7 +124,7 @@ def sandbox_env(root, data_dir='data/rustxt', scale=None):
 def resolve_binary(argument):
     binary = Path(argument)
     if binary.is_dir():
-        binary /= 'rustxt-iced.exe' if os.name == 'nt' else 'rustxt-iced'
+        binary /= 'fellowship-notepad.exe' if os.name == 'nt' else 'fellowship-notepad'
     return binary.resolve()
 
 
@@ -207,7 +207,7 @@ def window_geometry(env, window):
 
 
 class App:
-    """Launch, drive and stop one rustxt-iced instance under X11."""
+    """Launch, drive and stop one fellowship-notepad instance under X11."""
 
     def __init__(self, binary, env, log, output):
         self.binary = Path(binary)
@@ -486,7 +486,7 @@ class Harness:
         self.env = env
         self.log = (self.output / 'app.log').open('w')
         self.app = App(binary, env, self.log, self.output)
-        self.database = Database(database or self.root / 'data' / 'rustxt' / 'session.db')
+        self.database = Database(database or self.root / 'data' / 'fellowship-notepad' / 'session.db')
         self.steps = (self.output / 'steps.log').open('w')
 
     def step(self, name):

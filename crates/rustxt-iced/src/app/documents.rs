@@ -169,6 +169,12 @@ impl App {
                 }));
             }
             Message::Tick => {
+                #[cfg(feature = "fellowship")]
+                if self.config.appearance.theme == "fellowship"
+                    && crate::fellowship::reload_if_changed()
+                {
+                    self.apply_appearance();
+                }
                 if let Some(doc) = self.docs.get_mut(self.active) {
                     doc.restore_viewport();
                 }
@@ -501,7 +507,7 @@ fn print_html(content: &str) -> String {
         .replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;");
-    format!("<!doctype html><meta charset=utf-8><title>RusTXT print</title><style>body{{font:12pt monospace}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext}}@page{{margin:20mm}}</style><pre>{escaped}</pre><script>onload=()=>print()</script>")
+    format!("<!doctype html><meta charset=utf-8><title>Fellowship Notepad print</title><style>body{{font:12pt monospace}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext}}@page{{margin:20mm}}</style><pre>{escaped}</pre><script>onload=()=>print()</script>")
 }
 
 /// Write the print page under a fresh random name, private to the user (the

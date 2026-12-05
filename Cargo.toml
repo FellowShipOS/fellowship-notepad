@@ -4,13 +4,17 @@ members = ["crates/rustxt-core", "crates/rustxt-iced"]
 default-members = ["crates/rustxt-iced"]
 
 [workspace.package]
-version = "0.6.0"
+version = "0.1.0"
 edition = "2021"
-# Minimum supported Rust: iced 0.14 requires 1.88, verified by the CI MSRV job.
+# Iced 0.14 requires Rust 1.88.
 rust-version = "1.88"
 license = "MIT"
-description = "A dead simple, recoverable plain text editor"
-repository = "https://github.com/tsubaie/RusTXT"
+description = "A native, recoverable FellowshipOS notepad with programming features"
+repository = "https://github.com/slackerchris/fellowship-notepad"
+
+[workspace.dependencies]
+# Shared theme contract; never replace it with application-local theme files.
+fellowship-theme = { git = "https://github.com/slackerchris/fellowship-libs", tag = "v0.6.0" }
 
 [profile.release]
 lto = "thin"

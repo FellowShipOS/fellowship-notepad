@@ -1,4 +1,4 @@
-//! Toolkit-independent core of RusTXT.
+//! Toolkit-independent core of Fellowship Notepad.
 //!
 //! Nothing in here knows about the UI toolkit. The GUI crate drives these modules and
 //! stays a thin layer, which keeps documents, recovery storage, configuration

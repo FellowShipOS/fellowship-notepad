@@ -54,7 +54,7 @@ pub fn watch(
     let watcher = Arc::new(Mutex::new(watcher));
     let shared = Arc::clone(&watcher);
     thread::Builder::new()
-        .name("rustxt-config-watch".into())
+        .name("notepad-config-watch".into())
         .spawn(move || loop {
             // Block for the first event, then absorb the burst that follows it.
             if receiver.recv().is_err() {

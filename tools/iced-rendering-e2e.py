@@ -27,7 +27,7 @@ CHROME_COLOR = (22, 22, 34)     # theme chrome="#161622"
 COLOR_TOLERANCE = 2
 """Per channel; see e2e_common.color_close for why exact equality is wrong."""
 
-# Layout facts from crates/rustxt-iced/src/app.rs (logical px):
+# Layout facts from crates/fellowship-notepad/src/app.rs (logical px):
 MENU_BAR_BOTTOM = 79            # tab bar 47 + menu bar 31 + separator
 EDIT_MENU_LEFT = 50             # dropdown left edge for the Edit menu
 EDIT_MENU_WIDTH = 204
@@ -44,10 +44,10 @@ covers several frames. The menu loop additionally asserts that hovered items
 were highlighted, proving the redraws did happen."""
 
 
-with tempfile.TemporaryDirectory(prefix='rustxt-rendering-') as temp:
+with tempfile.TemporaryDirectory(prefix='fellowship-notepad-rendering-') as temp:
     root = Path(temp)
     env = sandbox_env(root, scale=SCALE)
-    config = root / 'config/rustxt'
+    config = root / 'config/fellowship-notepad'
     (config / 'themes').mkdir(parents=True)
     (config / 'config.toml').write_text('[appearance]\ntheme="parity"\n[window]\ntitle_bar="hide"\n')
     (config / 'themes/parity.toml').write_text(

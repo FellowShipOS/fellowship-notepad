@@ -4,7 +4,7 @@ use super::{App, Menu, Message, EDITOR, UI};
 use crate::icons::{icon, Icon};
 use iced::{
     keyboard::{self, key::Named, Key},
-    widget::{self, button, column, container, operation, row, space, text},
+    widget::{self, button, column, container, operation, row, scrollable, space, text},
     Element, Fill, Task,
 };
 
@@ -69,6 +69,17 @@ impl App {
             ],
             Menu::View => vec![
                 ("Zoom", "", Message::Submenu(Some(Menu::Zoom))),
+                ("Language", "", Message::Submenu(Some(Menu::Language))),
+                (
+                    "Markdown view",
+                    "Shift+Ctrl+M",
+                    Message::Submenu(Some(Menu::Markdown)),
+                ),
+                (
+                    "Syntax highlighting",
+                    "",
+                    Message::Syntax(!self.config.programming.syntax_highlighting),
+                ),
                 ("", "", Message::CloseMenu),
                 (
                     "Status bar",
@@ -84,13 +95,21 @@ impl App {
             Menu::Settings => vec![
                 ("Settings…", "Ctrl+,", Message::Settings),
                 ("", "", Message::CloseMenu),
-                ("About RusTXT", "", Message::About),
+                ("About Fellowship Notepad", "", Message::About),
             ],
             Menu::Zoom => vec![
                 ("Zoom in", "Ctrl++", Message::ZoomBy(10)),
                 ("Zoom out", "Ctrl+-", Message::ZoomBy(-10)),
                 ("Restore default zoom", "Ctrl+0", Message::Zoom(100)),
             ],
+            Menu::Language => crate::language::Language::ALL
+                .iter()
+                .map(|language| (language.name(), "", Message::Language(language.id().into())))
+                .collect(),
+            Menu::Markdown => crate::markdown::Mode::ALL
+                .iter()
+                .map(|mode| (mode.name(), "", Message::MarkdownMode(*mode)))
+                .collect(),
             Menu::Recent => self
                 .closed
                 .iter()
@@ -124,13 +143,19 @@ impl App {
                 Message::ReopenLast | Message::Submenu(Some(Menu::Recent)) => {
                     !self.closed.is_empty()
                 }
+                Message::Submenu(Some(Menu::Markdown)) | Message::MarkdownMode(_) => {
+                    self.doc().language().is_markdown()
+                }
                 _ => true,
             };
             let mut contents = row![].spacing(8).align_y(iced::Center);
-            if menu == Menu::View {
-                let checked = match message {
+            if matches!(menu, Menu::View | Menu::Language | Menu::Markdown) {
+                let checked = match &message {
                     Message::Status(_) => self.config.window.status_bar,
                     Message::Wrap(_) => self.config.editor.word_wrap,
+                    Message::Syntax(_) => self.config.programming.syntax_highlighting,
+                    Message::Language(id) => self.doc().language().id() == id,
+                    Message::MarkdownMode(mode) => self.markdown_mode == *mode,
                     _ => false,
                 };
                 let check: Element<'_, Message> = if checked {
@@ -177,7 +202,10 @@ impl App {
                     style.border.radius = 4.0.into();
                     style
                 });
-            let item: Element<'_, Message> = if matches!(menu, Menu::Zoom | Menu::Recent) {
+            let item: Element<'_, Message> = if matches!(
+                menu,
+                Menu::Zoom | Menu::Recent | Menu::Language | Menu::Markdown
+            ) {
                 item.into()
             } else {
                 widget::mouse_area(item)
@@ -189,12 +217,17 @@ impl App {
         if menu == Menu::Recent && self.closed.is_empty() {
             items = items.push(text("No recently closed tabs").size(UI));
         }
+        let items: Element<'_, Message> = if menu == Menu::Language {
+            scrollable(items).height(320).into()
+        } else {
+            items.into()
+        };
         container(items)
             .padding(6)
             .width(match menu {
                 Menu::File => 264,
                 Menu::Edit => 204,
-                Menu::View => 136,
+                Menu::View => 226,
                 Menu::Settings => 212,
                 _ => 300,
             })
@@ -255,6 +288,7 @@ pub(super) fn shortcut(key: Key<&str>, modifiers: keyboard::Modifiers) -> Option
                 "z" => Some(Message::Undo(modifiers.shift())),
                 "y" => Some(Message::Undo(true)),
                 "p" => Some(Message::Print),
+                "m" if modifiers.shift() => Some(Message::CycleMarkdown),
                 "," => Some(Message::Settings),
                 "+" | "=" => Some(Message::ZoomBy(10)),
                 "-" => Some(Message::ZoomBy(-10)),

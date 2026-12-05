@@ -22,7 +22,7 @@ STABILITY_WINDOW = 3
 """Seconds the recovered instance must keep running; polled, so an early
 exit is reported immediately with its log."""
 
-with tempfile.TemporaryDirectory(prefix='rustxt-startup-') as directory:
+with tempfile.TemporaryDirectory(prefix='fellowship-notepad-startup-') as directory:
     root = Path(directory)
     env = sandbox_env(root, data_dir='session')
     sample = root / 'مرحبا sample.txt'

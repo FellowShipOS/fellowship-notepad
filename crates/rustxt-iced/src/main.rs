@@ -2,9 +2,12 @@
 
 mod app;
 mod document;
+mod fellowship;
 mod fonts;
 mod icons;
 mod instance;
+mod language;
+mod markdown;
 mod platform;
 mod search;
 mod style;

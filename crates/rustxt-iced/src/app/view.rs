@@ -69,6 +69,10 @@ impl App {
                 let result = webbrowser::open(&url).map_err(|e| e.to_string());
                 self.report(result);
             }
+            Message::OpenMarkdownLink(url) => {
+                let result = crate::markdown::open_link(&url);
+                self.report(result);
+            }
             _ => unreachable!("not a dialog message"),
         }
         Task::none()
@@ -207,7 +211,6 @@ impl App {
             } else {
                 text::Wrapping::None
             })
-            .on_action(Message::Action)
             .style(move |theme, status| {
                 let colors = colors.get(theme);
                 let mut style = text_editor::default(theme, status);
@@ -223,7 +226,27 @@ impl App {
                     .or_else(|| super::menus::editor_binding(press.key.as_ref(), press.modifiers))
                     .or_else(|| text_editor::Binding::from_key_press(press))
             });
-        let editor: Element<'_, Message> = if self.find_open {
+        let dark = self
+            .theme
+            .as_ref()
+            .map(|theme| theme.palette().background.r < 0.5)
+            .unwrap_or(true);
+        let highlight_theme = if dark {
+            iced::highlighter::Theme::Base16Ocean
+        } else {
+            iced::highlighter::Theme::InspiredGitHub
+        };
+        let editor: Element<'_, Message> = if self.config.programming.syntax_highlighting
+            && doc.language() != crate::language::Language::PlainText
+        {
+            editor
+                .highlight(doc.language().token(), highlight_theme)
+                .on_action(Message::Action)
+                .into()
+        } else {
+            editor.on_action(Message::Action).into()
+        };
+        let source: Element<'_, Message> = if self.find_open {
             widget::stack![
                 editor,
                 container(widget::opaque(self.find_bar()))
@@ -232,7 +255,49 @@ impl App {
             ]
             .into()
         } else {
-            editor.into()
+            editor
+        };
+        let content: Element<'_, Message> = if doc.language().is_markdown() {
+            let preview_theme = self.theme.clone().unwrap_or(Theme::Light);
+            let mut markdown_style = widget::markdown::Style::from_palette(preview_theme.palette());
+            markdown_style.link_color = preview_theme.palette().primary;
+            markdown_style.inline_code_color = colors.get(&preview_theme).foreground;
+            markdown_style.inline_code_highlight.background =
+                colors.get(&preview_theme).control.into();
+            markdown_style.inline_code_font = self.editor_font;
+            markdown_style.code_block_font = self.editor_font;
+            let text_size = self.editor_size * self.config.appearance.zoom as f32 / 100.0;
+            let mut settings =
+                widget::markdown::Settings::with_text_size(text_size, markdown_style);
+            settings.code_size = iced::Pixels(text_size);
+            let preview = widget::markdown::view(&self.markdown_items, settings)
+                .map(Message::OpenMarkdownLink);
+            let preview: Element<'_, Message> =
+                container(scrollable(container(preview).padding(24).width(Fill)).height(Fill))
+                    .width(Fill)
+                    .height(Fill)
+                    .style(move |theme| container::Style {
+                        background: Some(colors.get(theme).background.into()),
+                        ..Default::default()
+                    })
+                    .into();
+            match self.markdown_mode {
+                crate::markdown::Mode::Source => source,
+                crate::markdown::Mode::Preview => preview,
+                crate::markdown::Mode::Split => row![
+                    container(source).width(Fill).height(Fill),
+                    container(space::vertical().width(1).height(Fill)).style(move |theme| {
+                        container::Style {
+                            background: Some(colors.get(theme).border.into()),
+                            ..Default::default()
+                        }
+                    }),
+                    container(preview).width(Fill).height(Fill)
+                ]
+                .into(),
+            }
+        } else {
+            source
         };
         let separator = || {
             container(space::horizontal().height(1))
@@ -242,7 +307,7 @@ impl App {
                     ..Default::default()
                 })
         };
-        let mut body = column![tabs, separator(), menus, editor];
+        let mut body = column![tabs, separator(), menus, content];
         if self.config.window.status_bar {
             let cursor = doc.content.cursor().position;
             let column = doc
@@ -273,6 +338,13 @@ impl App {
                         text(format!("{}%", self.config.appearance.zoom)).size(CAPTION),
                         divider(),
                         text(ending).size(CAPTION),
+                        divider(),
+                        text(if doc.language().is_markdown() {
+                            format!("Markdown · {}", self.markdown_mode.name())
+                        } else {
+                            doc.language().name().into()
+                        })
+                        .size(CAPTION),
                         divider(),
                         text("UTF-8").size(CAPTION)
                     ]
@@ -371,10 +443,14 @@ impl App {
                 base,
                 colors,
                 column![
-                    text("RusTXT").size(30),
+                    text("Fellowship Notepad").size(30),
                     text(format!("Version {VERSION}")),
-                    text("A dead simple, recoverable plain text editor."),
+                    text("A recoverable notepad with syntax highlighting and Markdown preview."),
                     text("Built with Rust and Iced. MIT license."),
+                    text("Derived from RusTXT v0.6.0 by Talal A. Alsubaie."),
+                    button("RusTXT upstream and attribution").on_press(Message::OpenLink(
+                        "https://github.com/tsubaie/RusTXT".into(),
+                    )),
                     button("View latest release").on_press(Message::OpenLink(format!(
                         "{}/releases/latest",
                         rustxt_core::update::REPOSITORY
@@ -407,6 +483,8 @@ impl App {
             if let Some(submenu) = self.submenu {
                 let (x, y) = match submenu {
                     Menu::Recent => (left + 262.0, 149.0),
+                    Menu::Language => (left + 220.0, 111.0),
+                    Menu::Markdown => (left + 220.0, 143.0),
                     _ => (left + 134.0, 79.0),
                 };
                 layers = layers.push(container(widget::opaque(self.menu_panel(submenu))).padding(

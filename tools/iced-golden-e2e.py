@@ -34,7 +34,7 @@ WINDOW = (1000, 700)
 """Logical window size, requested explicitly so the layout is the same
 whatever the Xvfb screen size."""
 STATES = ('error-dialog', 'editor', 'file-menu', 'settings', 'find-bar')
-SANDBOX = Path(tempfile.gettempdir()) / 'rustxt-golden'
+SANDBOX = Path(tempfile.gettempdir()) / 'fellowship-notepad-golden'
 """Fixed path, not a random temporary directory: the Settings panel prints
 the configuration and themes paths, and the error dialog names the file, so
 the sandbox must be at the same path on every machine."""
@@ -90,7 +90,7 @@ def physical(scale, x, y):
 
 def write_sandbox():
     shutil.rmtree(SANDBOX, ignore_errors=True)
-    config = SANDBOX / 'config/rustxt'
+    config = SANDBOX / 'config/fellowship-notepad'
     config.mkdir(parents=True)
     (config / 'config.toml').write_text(CONFIG)
     document = SANDBOX / 'golden.txt'

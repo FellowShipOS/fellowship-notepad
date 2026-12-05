@@ -1,4 +1,4 @@
-# Contributing to RusTXT
+# Contributing to Fellowship Notepad
 
 Issues and pull requests are welcome. Keep the core toolkit-free and covered by
 tests, and keep the interface boring in the best way: if a feature needs a
@@ -24,19 +24,19 @@ manual, it probably does not belong in a plain text editor.
 
 ```sh
 make check   # cargo fmt --check, clippy -D warnings, unit tests, renderer regression
-make build   # target/release/rustxt-iced
-make run     # cargo run -p rustxt-iced
+make build   # target/release/fellowship-notepad
+make run     # cargo run -p fellowship-notepad
 make e2e     # Linux only, see below
 ```
 
 `make check` runs exactly the gates CI runs: formatting, Clippy with warnings
-denied for `rustxt-core` and `rustxt-iced`, the unit tests of both crates, and
+denied for `rustxt-core` and `fellowship-notepad`, the unit tests of both crates in standalone and Fellowship configurations, and
 the vendored `iced_tiny_skia` renderer regression test. If `make check` passes
 locally, the lint/test job in CI passes too.
 
 ## Test layers
 
-1. **Unit tests** (`cargo test -p rustxt-core -p rustxt-iced`): recovery
+1. **Unit tests** (`cargo test -p rustxt-core -p fellowship-notepad`): recovery
    storage, safe file writes, configuration and themes, the document/undo
    model, and the regression tests for the vendored Iced editor patches
    (`crates/rustxt-iced/src/document.rs`). Add a test next to the code you
@@ -52,17 +52,20 @@ locally, the lint/test job in CI passes too.
    `tools/iced-regressions-e2e.py` re-checks behaviours found broken by
    exploratory testing (word-wise undo, zoom surviving the config watcher,
    every unopenable startup path reported, read-only files refused, the
-   menu-bar seam after partial redraws, long tab titles on one line). They
-   need:
+   menu-bar seam after partial redraws, long tab titles on one line).
+   `tools/notepad-programming-e2e.py` checks native Markdown modes and proves
+   that recovery editing does not overwrite the source file, while
+   `tools/fellowship-theme-e2e.py` builds the Fellowship feature and changes
+   dark/light mode in the same running window. They need:
 
    | Distribution | Packages |
    |---|---|
-   | Debian/Ubuntu | `xvfb xdotool imagemagick python3` (plus `fonts-noto-core` for the Arabic sample) |
+   | Debian/Ubuntu | `xvfb xauth xdotool imagemagick python3` (plus `fonts-noto-core` for the Arabic sample) |
    | Arch | `xorg-server-xvfb xdotool imagemagick python` |
    | Fedora | `xorg-x11-server-Xvfb xdotool ImageMagick python3` |
 
-   Failures leave screenshots and logs in `target/iced-e2e`,
-   `target/iced-rendering-e2e` and `target/iced-regressions`. The
+   Failures leave screenshots and logs below `target/e2e/` (or the equivalent
+   directory under `CARGO_TARGET_DIR`). The
    Arabic/English screenshot (`editor.png`) is captured for manual review; it
    is not asserted on.
 4. **Golden screenshots** (`make goldens`): `tools/iced-golden-e2e.py`
@@ -84,8 +87,8 @@ locally, the lint/test job in CI passes too.
    recovery after killing the process.
 
 CI runs layers 1–2 on Linux, Windows, Apple Silicon macOS, and Intel macOS,
-and layers 3–5 where the platform allows. The release workflow repeats all of
-them before publishing.
+and the applicable native/package layers where the platform allows. The release
+workflow runs its native and installed-package gates before publishing.
 
 ## Vendored Iced patches
 
@@ -124,11 +127,10 @@ tag. To cut `X.Y.Z`:
 
 1. Set `version = "X.Y.Z"` under `[workspace.package]` in the root
    `Cargo.toml` and refresh `Cargo.lock` (`cargo update -w` or a build). The
-   workflow refuses a tag whose version differs from the `rustxt-iced` package
+   workflow refuses a tag whose version differs from the `fellowship-notepad` package
    version.
 2. Move the **Unreleased** entries in `CHANGELOG.md` under a new
-   `## [X.Y.Z] - YYYY-MM-DD` heading and update the comparison links at the
-   bottom.
+   `## [X.Y.Z] - YYYY-MM-DD` heading.
 3. Write `docs/releases/X.Y.Z.md`. The workflow uses it as the GitHub Release
    body, so it should be the user-facing summary with the download table.
 4. Commit, then tag and push:
@@ -142,7 +144,7 @@ tag. To cut `X.Y.Z`:
    packages, the Linux tarball, the macOS bundles, and the Windows ZIP, runs
    the native smoke tests and the installed-package tests, then creates the
    GitHub Release with `SHA256SUMS` and the generated AUR `PKGBUILD` attached.
-5. After the release is published, update the AUR `rustxt-bin` package from
+5. After the release is published, update the AUR `fellowship-notepad-bin` package from
    the attached `PKGBUILD` if you maintain it.
 
 A pre-release can be rehearsed with `workflow_dispatch`, which runs everything

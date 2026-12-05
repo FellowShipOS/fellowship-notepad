@@ -22,7 +22,7 @@ from e2e_common import (  # noqa: E402
 )
 
 binary = resolve_binary(sys.argv[1])
-output = Path(sys.argv[2] if len(sys.argv) > 2 else '/tmp/rustxt-iced-regressions')
+output = Path(sys.argv[2] if len(sys.argv) > 2 else '/tmp/fellowship-notepad-regressions')
 
 MODAL_CHANGE_MINIMUM = 0.3
 """Fraction of window pixels that change when a modal opens or closes: the
@@ -50,7 +50,7 @@ SEAM_MAX_COLORS = 3
 """Menu bar background, the 1 px separator and the editor background. A
 glyph fragment painted into the strip adds anti-aliased colours."""
 TAB_TITLE_CROP = (40, 0, 580, 46)
-"""Tab bar strip in logical px from crates/rustxt-iced/src/app/view.rs:
+"""Tab bar strip in logical px from crates/fellowship-notepad/src/app/view.rs:
 tabs are 216 px wide with 4 px spacing (tab 3 spans 440-656); x 40-620 skips
 the first tab's dirty dot (x 10-24) and stops short of the third (selected)
 tab's close icon at x 626+ and the "+" button that follows."""
@@ -81,7 +81,7 @@ def launch(h, *args):
 
 
 def config_zoom(root):
-    text = (root / 'config/rustxt/config.toml').read_text()
+    text = (root / 'config/fellowship-notepad/config.toml').read_text()
     match = re.search(r'^zoom\s*=\s*(\d+)', text, re.MULTILINE)
     return int(match.group(1)) if match else None
 
@@ -133,7 +133,7 @@ def startup_dialog(h, name, *args):
     return dialog_height(h, dialog, dismissed)
 
 
-with tempfile.TemporaryDirectory(prefix='rustxt-regressions-') as temp:
+with tempfile.TemporaryDirectory(prefix='fellowship-notepad-regressions-') as temp:
     with check('undo-by-word', temp) as (h, root):
         app, db = h.app, h.database
         launch(h)

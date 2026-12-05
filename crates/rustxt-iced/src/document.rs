@@ -1,4 +1,5 @@
 //! Editor state and compact undo records, independent of the window widgets.
+use crate::language::Language;
 use iced::widget::text_editor::{Action, Content, Cursor, Edit, Motion, Position};
 use rustxt_core::{files, storage::DocumentState};
 use serde::{Deserialize, Serialize};
@@ -83,6 +84,9 @@ fn decode_scroll(value: &str) -> Option<Scroll> {
 
 pub struct Document {
     pub state: DocumentState,
+    language: Language,
+    /// An explicit selection survives Save As; detection updates unselected tabs.
+    language_locked: bool,
     pub content: Content,
     undo: Vec<Change>,
     redo: Vec<Change>,
@@ -179,6 +183,12 @@ impl Document {
     }
 
     pub fn new(state: DocumentState) -> Self {
+        let language = state
+            .file_path
+            .as_deref()
+            .map(std::path::Path::new)
+            .unwrap_or_else(|| std::path::Path::new(&state.title));
+        let language = Language::detect(language);
         let mut content = Content::with_text(&state.content);
         content.move_to(Cursor {
             position: char_position(&state.content, state.cursor_offset.max(0) as usize),
@@ -192,6 +202,8 @@ impl Document {
         };
         let restore_scroll = Some((0, state.scroll_top.max(0.0) as f32, 0.0));
         Self {
+            language,
+            language_locked: false,
             char_count: state.content.chars().count(),
             state,
             content,
@@ -221,6 +233,11 @@ impl Document {
 
     pub fn char_count(&self) -> usize {
         self.char_count
+    }
+
+    /// SHA-256 maintained by the editor's existing change path.
+    pub fn fingerprint(&self) -> &str {
+        &self.fingerprint
     }
 
     pub fn action(&mut self, action: Action) {
@@ -421,7 +438,19 @@ impl Document {
         start.min(end)..start.max(end)
     }
 
+    pub fn language(&self) -> Language {
+        self.language
+    }
+
+    pub fn set_language(&mut self, language: Language) {
+        self.language = language;
+        self.language_locked = true;
+    }
+
     pub fn mark_saved(&mut self, state: DocumentState) {
+        if !self.language_locked {
+            self.language = Language::detect(std::path::Path::new(&state.title));
+        }
         self.state = state;
         self.fingerprint = files::content_fingerprint(self.state.content.as_bytes());
         self.char_count = self.state.content.chars().count();

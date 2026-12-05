@@ -17,14 +17,14 @@ binary = args.binary.resolve()
 results = {"binary": os.path.basename(binary), "binary_bytes": binary.stat().st_size, "sha256": hashlib.sha256(binary.read_bytes()).hexdigest(), "runs": []}
 for workload in ("empty", "1mib"):
     for repeat in range(3):
-        with tempfile.TemporaryDirectory(prefix="rustxt-footprint-") as root:
+        with tempfile.TemporaryDirectory(prefix="fellowship-notepad-footprint-") as root:
             root = Path(root)
             env = dict(os.environ)
             for kind in ("CONFIG", "DATA", "CACHE", "STATE"):
                 env[f"XDG_{kind}_HOME"] = str(root / kind.lower())
             env.update(GDK_BACKEND="x11", GSK_RENDERER="cairo", WINIT_UNIX_BACKEND="x11")
             env.pop("WAYLAND_DISPLAY", None)
-            env["RUSTXT_DATA_DIR"] = str(root / "data" / "rustxt")
+            env["FELLOWSHIP_NOTEPAD_DATA_DIR"] = str(root / "data" / "fellowship-notepad")
             command = [str(binary)]
             if workload == "1mib":
                 sample = root / "sample.txt"

@@ -16,7 +16,7 @@ from e2e_common import (  # noqa: E402
 )
 
 binary = resolve_binary(sys.argv[1])
-output = Path(sys.argv[2] if len(sys.argv) > 2 else '/tmp/rustxt-iced-e2e')
+output = Path(sys.argv[2] if len(sys.argv) > 2 else '/tmp/fellowship-notepad-e2e')
 
 # Screenshot thresholds. The editor is cropped to the text area derived from
 # the window geometry, so the numbers hold at any window size and scale:
@@ -65,7 +65,7 @@ def assert_bidi_layout(mask):
             f'(rows {band[0]}-{band[1]} of the editor crop, width {mask.width})')
 
 
-with tempfile.TemporaryDirectory(prefix='rustxt-iced-e2e-') as temp:
+with tempfile.TemporaryDirectory(prefix='fellowship-notepad-e2e-') as temp:
     root = Path(temp)
     env = sandbox_env(root)
     with Harness(binary, output, root, env) as h:
