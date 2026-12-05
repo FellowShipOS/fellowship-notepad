@@ -2,7 +2,7 @@
 
 ## Supported versions and reporting
 
-Only the latest Fellowship Notepad release receives fixes. Please do not open a
+Only the latest Sting release receives fixes. Please do not open a
 public issue for a suspected vulnerability; use [GitHub private vulnerability
 reporting](https://github.com/slackerchris/fellowship-notepad/security/advisories/new).
 Include the app version, operating system and reproduction steps. Reports are
@@ -21,7 +21,7 @@ those projects.
 
 ## Data handling
 
-Notepad is designed for recoverability, not secrecy.
+Sting is designed for recoverability, not secrecy.
 
 ### Recovery database
 
@@ -29,11 +29,11 @@ Every open tab is snapshotted to SQLite about 250 ms after editing. Locations:
 
 | Platform | Location |
 |---|---|
-| Linux | `$XDG_DATA_HOME/fellowship-notepad/session.db`, by default `~/.local/share/fellowship-notepad/session.db` |
-| macOS | `~/.local/share/fellowship-notepad/session.db` |
-| Windows | `%LOCALAPPDATA%\fellowship-notepad\session.db` |
+| Linux | `$XDG_DATA_HOME/sting/session.db`, by default `~/.local/share/sting/session.db` |
+| macOS | `~/.local/share/sting/session.db` |
+| Windows | `%LOCALAPPDATA%\sting\session.db` |
 
-`FELLOWSHIP_NOTEPAD_DATA_DIR` moves this directory for an isolated session.
+`STING_DATA_DIR` moves this directory for an isolated session.
 The plaintext database may contain unsaved text, snapshots of open files,
 bounded undo/redo edits (including deleted text), file paths, cursor/scroll
 positions and window geometry. Recently closed unsaved notes remain until
@@ -80,7 +80,7 @@ Standalone Windows executables are unsigned; macOS bundles are ad-hoc signed,
 not notarized; standalone Linux packages are checksum-verified rather than
 individually code-signed.
 
-FellowshipOS Desktop's separately built `fellowship-notepad` .deb is distributed
+FellowshipOS Desktop's separately built `sting` .deb is distributed
 through the existing signed apt repository. Apt verifies the repository's
 signed package index and package hashes. That repository signature is distinct
 from per-binary developer signing.

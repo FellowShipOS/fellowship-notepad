@@ -60,7 +60,7 @@ impl App {
             }
             .palette();
             Some(Theme::custom(
-                "Fellowship Notepad",
+                "Sting",
                 iced::theme::Palette {
                     background: p.background.parse().ok().unwrap_or(base.background),
                     text: p.foreground.parse().ok().unwrap_or(base.text),

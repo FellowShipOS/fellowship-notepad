@@ -100,13 +100,13 @@ jobs:
           cache-on-failure: true
       # The same commands as the Makefile's clippy and test targets.
       - name: Clippy
-        run: cargo clippy -p rustxt-core -p fellowship-notepad --all-targets --locked -- -D warnings
+        run: cargo clippy -p rustxt-core -p sting --all-targets --locked -- -D warnings
       - name: Tests
-        run: cargo test -p rustxt-core -p fellowship-notepad --locked
+        run: cargo test -p rustxt-core -p sting --locked
       - name: Renderer redraw regression
         run: cargo test -p iced_tiny_skia --lib --locked
       - name: Release build
-        run: cargo build --release --locked -p fellowship-notepad
+        run: cargo build --release --locked -p sting
       - name: Native startup smoke test
         run: python tools/iced-startup-smoke.py target/release
 
@@ -132,9 +132,9 @@ jobs:
       - name: Cargo.toml declares the version this job tests
         run: grep -qx 'rust-version = "1.89"' Cargo.toml
       - name: Check with the minimum supported Rust
-        run: cargo check -p rustxt-core -p fellowship-notepad --locked
+        run: cargo check -p rustxt-core -p sting --locked
       - name: Check Fellowship integration with the minimum supported Rust
-        run: cargo check -p fellowship-notepad --locked --features fellowship
+        run: cargo check -p sting --locked --features fellowship
 
   deny:
     # Advisories, licenses, duplicate versions and registry sources; deny.toml.

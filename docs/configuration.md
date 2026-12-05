@@ -1,6 +1,6 @@
 # Configuration
 
-Fellowship Notepad keeps one watched TOML configuration file. It is written
+Sting keeps one watched TOML configuration file. It is written
 with comments on first launch, kept in sync with Settings, and re-read when
 edited by hand. Syntax highlighting and language selection do not change the
 file's contents or encoding.
@@ -9,20 +9,20 @@ file's contents or encoding.
 
 | Platform | Configuration | Custom standalone themes | Recovery database | Cache (print view) |
 |---|---|---|---|---|
-| Linux | `$XDG_CONFIG_HOME/fellowship-notepad/config.toml` (default `~/.config/fellowship-notepad/config.toml`) | `~/.config/fellowship-notepad/themes/` | `$XDG_DATA_HOME/fellowship-notepad/session.db` (default `~/.local/share/fellowship-notepad/session.db`) | `$XDG_CACHE_HOME/fellowship-notepad/` |
-| macOS | `~/.config/fellowship-notepad/config.toml` | `~/.config/fellowship-notepad/themes/` | `~/.local/share/fellowship-notepad/session.db` | `~/.cache/fellowship-notepad/` |
-| Windows | `%APPDATA%\fellowship-notepad\config.toml` | `%APPDATA%\fellowship-notepad\themes\` | `%LOCALAPPDATA%\fellowship-notepad\session.db` | `%LOCALAPPDATA%\fellowship-notepad\cache\` |
+| Linux | `$XDG_CONFIG_HOME/sting/config.toml` (default `~/.config/sting/config.toml`) | `~/.config/sting/themes/` | `$XDG_DATA_HOME/sting/session.db` (default `~/.local/share/sting/session.db`) | `$XDG_CACHE_HOME/sting/` |
+| macOS | `~/.config/sting/config.toml` | `~/.config/sting/themes/` | `~/.local/share/sting/session.db` | `~/.cache/sting/` |
+| Windows | `%APPDATA%\sting\config.toml` | `%APPDATA%\sting\themes\` | `%LOCALAPPDATA%\sting\session.db` | `%LOCALAPPDATA%\sting\cache\` |
 
 macOS deliberately uses the same dotfile layout as Linux. Absolute `XDG_*`
-overrides are honored. `FELLOWSHIP_NOTEPAD_DATA_DIR=<dir>` overrides only the
+overrides are honored. `STING_DATA_DIR=<dir>` overrides only the
 recovery database directory, which is useful for an isolated test session:
 
 ```sh
-FELLOWSHIP_NOTEPAD_DATA_DIR=/tmp/notepad-review fellowship-notepad README.md
+STING_DATA_DIR=/tmp/notepad-review sting README.md
 ```
 
-Notepad does not share, rename, or overwrite RusTXT's configuration or session
-database. Session snapshots and history belong to Notepad's own private storage;
+Sting does not share, rename, or overwrite RusTXT's configuration or session
+database. Session snapshots and history belong to Sting's own private storage;
 they are not a mechanism for saving changes into the user's original files.
 
 ## Keys
@@ -89,7 +89,7 @@ A custom standalone theme is a TOML file in the themes directory. Set `theme`
 to its filename without `.toml`:
 
 ```toml
-# ~/.config/fellowship-notepad/themes/solarized.toml
+# ~/.config/sting/themes/solarized.toml
 mode = "dark"            # required: "dark" or "light"
 background = "#002b36"   # required
 foreground = "#839496"   # required

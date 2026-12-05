@@ -1,22 +1,22 @@
 ---
 name: Bug report
-about: Something Fellowship Notepad does wrong
+about: Something Sting does wrong
 title: ''
 labels: bug
 assignees: ''
 ---
 
-**Fellowship Notepad version**
-<!-- Settings → About Fellowship Notepad, or the version in the package / download name -->
+**Sting version**
+<!-- Settings → About Sting, or the version in the package / download name -->
 
 **Operating system**
 <!-- e.g. Arch Linux (Hyprland, Wayland), Ubuntu 24.04 (GNOME, X11), Windows 11, macOS 15 -->
 
-**How Fellowship Notepad was installed**
+**How Sting was installed**
 <!-- tarball + install.sh, pacman/apt/dnf package, Windows ZIP, macOS app bundle, built from source -->
 
 **Was the recovery database involved?**
-<!-- Yes if the problem is about unsaved notes, undo history, recently closed tabs, restoring tabs after a restart or a crash, or if the app complained about session.db. If so, please say whether you had an older Fellowship Notepad (0.4.x) open at the same time, and whether FELLOWSHIP_NOTEPAD_DATA_DIR was set. -->
+<!-- Yes if the problem is about unsaved notes, undo history, recently closed tabs, restoring tabs after a restart or a crash, or if the app complained about session.db. If so, please say whether you had an older Sting (0.4.x) open at the same time, and whether STING_DATA_DIR was set. -->
 
 **Steps to reproduce**
 

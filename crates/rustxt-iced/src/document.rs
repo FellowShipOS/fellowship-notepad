@@ -73,7 +73,7 @@ fn scroll_key(id: &str) -> String {
 /// Per-tab presentation: an explicit language choice and the Markdown mode.
 /// Stored as `<prefix>:<id>` so closing or deleting the tab removes it too.
 fn presentation_key(id: &str) -> String {
-    format!("notepad-view:{id}")
+    format!("sting-view:{id}")
 }
 
 #[derive(Debug, Default, Serialize, Deserialize, PartialEq)]

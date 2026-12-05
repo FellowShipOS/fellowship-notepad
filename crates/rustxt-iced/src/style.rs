@@ -1,4 +1,4 @@
-//! Fellowship Notepad's existing GTK visual language, expressed with Iced styles.
+//! Sting's existing GTK visual language, expressed with Iced styles.
 use iced::{
     widget::{button, container, text_input},
     Background, Border, Color, Shadow, Theme, Vector,

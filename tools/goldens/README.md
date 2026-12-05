@@ -1,4 +1,4 @@
-> Fellowship Notepad's initial UI changes retired the RusTXT reference images.
+> Sting's initial UI changes retired the RusTXT reference images.
 > No stale references are retained. Generate a fresh set with the CI workflow's
 > `update_goldens` option, review it, and commit it before enabling comparisons.
 
@@ -36,7 +36,7 @@ comparison path.
 
 Locally, `make goldens-update` rewrites the files from your own machine, and
 `make goldens` compares against them. One run at a time: the sandbox lives at
-a fixed path (`/tmp/fellowship-notepad-golden`), because the Settings panel prints the
+a fixed path (`/tmp/sting-golden`), because the Settings panel prints the
 configuration paths, so concurrent runs would share one app instance.
 
 The comparison is not part of `make e2e` or `make check`. CI runs it after

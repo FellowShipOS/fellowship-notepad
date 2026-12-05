@@ -1,4 +1,4 @@
-# Contributing to Fellowship Notepad
+# Contributing to Sting
 
 Issues and pull requests are welcome. Keep the core toolkit-free and covered by
 tests, and keep the interface boring in the best way: if a feature needs a
@@ -24,19 +24,19 @@ manual, it probably does not belong in a plain text editor.
 
 ```sh
 make check   # cargo fmt --check, clippy -D warnings, unit tests, renderer regression
-make build   # target/release/fellowship-notepad
-make run     # cargo run -p fellowship-notepad
+make build   # target/release/sting
+make run     # cargo run -p sting
 make e2e     # Linux only, see below
 ```
 
 `make check` runs exactly the gates CI runs: formatting, Clippy with warnings
-denied for `rustxt-core` and `fellowship-notepad`, the unit tests of both crates in standalone and Fellowship configurations, and
+denied for `rustxt-core` and `sting`, the unit tests of both crates in standalone and Fellowship configurations, and
 the vendored `iced_tiny_skia` renderer regression test. If `make check` passes
 locally, the lint/test job in CI passes too.
 
 ## Test layers
 
-1. **Unit tests** (`cargo test -p rustxt-core -p fellowship-notepad`): recovery
+1. **Unit tests** (`cargo test -p rustxt-core -p sting`): recovery
    storage, safe file writes, configuration and themes, the document/undo
    model, and the regression tests for the vendored Iced editor patches
    (`crates/rustxt-iced/src/document.rs`). Add a test next to the code you
@@ -53,7 +53,7 @@ locally, the lint/test job in CI passes too.
    exploratory testing (word-wise undo, zoom surviving the config watcher,
    every unopenable startup path reported, read-only files refused, the
    menu-bar seam after partial redraws, long tab titles on one line).
-   `tools/notepad-programming-e2e.py` checks native Markdown modes and proves
+   `tools/sting-programming-e2e.py` checks native Markdown modes and proves
    that recovery editing does not overwrite the source file, while
    `tools/fellowship-theme-e2e.py` builds the Fellowship feature and changes
    dark/light mode in the same running window. They need:
@@ -127,7 +127,7 @@ tag. To cut `X.Y.Z`:
 
 1. Set `version = "X.Y.Z"` under `[workspace.package]` in the root
    `Cargo.toml` and refresh `Cargo.lock` (`cargo update -w` or a build). The
-   workflow refuses a tag whose version differs from the `fellowship-notepad` package
+   workflow refuses a tag whose version differs from the `sting` package
    version.
 2. Move the **Unreleased** entries in `CHANGELOG.md` under a new
    `## [X.Y.Z] - YYYY-MM-DD` heading.
@@ -144,7 +144,7 @@ tag. To cut `X.Y.Z`:
    packages, the Linux tarball, the macOS bundles, and the Windows ZIP, runs
    the native smoke tests and the installed-package tests, then creates the
    GitHub Release with `SHA256SUMS` and the generated AUR `PKGBUILD` attached.
-5. After the release is published, update the AUR `fellowship-notepad-bin` package from
+5. After the release is published, update the AUR `sting-bin` package from
    the attached `PKGBUILD` if you maintain it.
 
 A pre-release can be rehearsed with `workflow_dispatch`, which runs everything

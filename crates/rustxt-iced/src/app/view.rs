@@ -441,7 +441,7 @@ impl App {
                 base,
                 colors,
                 column![
-                    text("Fellowship Notepad").size(30),
+                    text("Sting").size(30),
                     text(format!("Version {VERSION}")),
                     text("A recoverable notepad with syntax highlighting and Markdown preview."),
                     text("Built with Rust and Iced. MIT license."),

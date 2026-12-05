@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleExecutable</key><string>fellowship-notepad</string>
-  <key>CFBundleIdentifier</key><string>org.fellowship.Notepad</string>
-  <key>CFBundleName</key><string>Fellowship Notepad</string>
-  <key>CFBundleDisplayName</key><string>Fellowship Notepad</string>
+  <key>CFBundleExecutable</key><string>sting</string>
+  <key>CFBundleIdentifier</key><string>org.fellowship.Sting</string>
+  <key>CFBundleName</key><string>Sting</string>
+  <key>CFBundleDisplayName</key><string>Sting</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>0.1.0</string>
   <key>CFBundleVersion</key><string>0.1.0</string>
-  <key>CFBundleIconFile</key><string>FellowshipNotepad</string>
+  <key>CFBundleIconFile</key><string>Sting</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>LSMinimumSystemVersion</key><string>12.0</string>
 </dict></plist>

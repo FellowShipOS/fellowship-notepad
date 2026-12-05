@@ -7,9 +7,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from e2e_common import Harness, changed_fraction, resolve_binary, sandbox_env, stable_capture  # noqa: E402
 
 binary = resolve_binary(sys.argv[1])
-output = Path(sys.argv[2] if len(sys.argv) > 2 else '/tmp/notepad-programming-e2e')
+output = Path(sys.argv[2] if len(sys.argv) > 2 else '/tmp/sting-programming-e2e')
 
-with tempfile.TemporaryDirectory(prefix='fellowship-notepad-markdown-') as temp:
+with tempfile.TemporaryDirectory(prefix='sting-markdown-') as temp:
     root = Path(temp)
     sample = root / 'native.md'
     sample.write_text('# Native Markdown\n\n**Rendered without a browser.**\n\n```rust\nfn main() {}\n```\n')

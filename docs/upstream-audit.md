@@ -1,4 +1,4 @@
-# RusTXT v0.6.0 audit and Fellowship Notepad gaps
+# RusTXT v0.6.0 audit and Sting gaps
 
 Audit date: 2026-12-05. Baseline: RusTXT `v0.6.0`, commit
 `2b0ec4423934d4f82f7d873bf681e4cd32173b24`.
@@ -11,7 +11,7 @@ Chromium, GTK, or embedded browser editor. Its Linux renderer uses Iced's
 CPU-based tiny-skia backend. The only browser use is opening the user's print
 page or an explicitly clicked external link.
 
-| Area | Existing implementation | Fellowship Notepad decision |
+| Area | Existing implementation | Sting decision |
 | --- | --- | --- |
 | Editing engine | Iced `text_editor`, Unicode/RTL shaping, bounded compact undo/redo, large-edit fast path | Preserve `document.rs` and vendored Iced fixes; extend rather than replace |
 | Document model | `DocumentState` with ID, optional path, title, UTF-8 text, dirty state, cursor, viewport, line ending and disk fingerprint | Preserve; derive language from path/title and keep UI-only mode state outside recovered text |
@@ -20,7 +20,7 @@ page or an explicitly clicked external link.
 | Safe files | Atomic writes, external-change detection, duplicate-open checks, symlink handling, CRLF preservation, size/type limits | Preserve. Session persistence writes only the private recovery DB, never the user's document |
 | Search | Find/replace, regex captures, match options and navigation | Preserve |
 | Native dialogs | `rfd`/XDG portal file dialogs | Preserve |
-| Configuration | Watched TOML file, live appearance reload, zoom, wrap, status bar and font | Extend additively for programming options; use independent Fellowship Notepad paths |
+| Configuration | Watched TOML file, live appearance reload, zoom, wrap, status bar and font | Extend additively for programming options; use independent Sting paths |
 | Themes | System/light/dark/Omarchy/custom palettes and live reload | Retain system/light/dark/custom for standalone use (Omarchy removed after 0.1.0); add optional shared `fellowship-theme` adapter, not another theme format |
 | Frontend | Windows-like in-window File/Edit/View/Settings menus and tab strip | Retain and refine, adding language and Markdown controls |
 | Testing | Core/unit tests, renderer regressions, real-window recovery/editing tests, CI and packaging | Keep gates and add language, Markdown, theme fallback and package tests |
@@ -48,7 +48,7 @@ The package must build from a tag whose commit is verified by Desktop's PIN.
    highlighting toggle exists.
 4. **Markdown:** no source/split/preview mode, native parsed-content cache or
    safe link handling exists.
-5. **Federation:** no independent Notepad package PIN/build/publisher route,
+5. **Federation:** no independent Sting package PIN/build/publisher route,
    cross-app registration, or synchronization guide exists.
 6. **Validation:** upstream behavior must be rerun after adaptation; syntax
    coverage must be checked against the actual Iced highlighter's syntax set.

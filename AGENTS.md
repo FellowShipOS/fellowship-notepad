@@ -1,7 +1,7 @@
 # Repository guidance
 
-Fellowship Notepad is the independent federated text-editor application
-(`fellowship-notepad`, app ID `org.fellowship.Notepad`). Read
+Sting is the independent federated text-editor application
+(`sting`, app ID `org.fellowship.Sting`). Read
 `../fellowship-libs/ARCHITECTURE.md` when it is available and the live public
 copy otherwise. Desktop owns package pins and cross-app tests; this repository
 owns the application and its app-specific tests.
@@ -15,7 +15,7 @@ owns the application and its app-specific tests.
   and font integration through tag-pinned `fellowship-libs`; both feature
   configurations must pass formatting, clippy and tests.
 - Never make build, test or CI steps depend on a Desktop checkout. Desktop's
-  package builder may use `FELLOWSHIP_NOTEPAD_SRC` for a local source smoke
+  package builder may use `STING_SRC` for a local source smoke
   test, but released PINs always name a tag and its exact remote commit.
 - Do not change Fellowship's shared theme schema or compositor IPC here.
 - Session persistence writes only the private recovery database. It must never
@@ -28,5 +28,5 @@ owns the application and its app-specific tests.
 
 Version lives in the workspace `Cargo.toml` and `CHANGELOG.md`, tagged
 `vX.Y.Z` on `main`. Commit `Cargo.lock`; use `--locked`. Desktop's
-`image/notepad/PIN` records the tag and matching commit. Building a .deb,
+`image/sting/PIN` records the tag and matching commit. Building a .deb,
 tagging source, and publishing the signed apt feed are separate operations.

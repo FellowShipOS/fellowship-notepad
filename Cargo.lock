@@ -936,27 +936,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fellowship-notepad"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "fellowship-theme",
- "fs2",
- "iced",
- "iced_core",
- "iced_graphics",
- "regex",
- "rfd",
- "rustxt-core",
- "serde",
- "serde_json",
- "tempfile",
- "two-face",
- "unicode-script",
- "webbrowser",
-]
-
-[[package]]
 name = "fellowship-theme"
 version = "0.6.1"
 source = "git+https://github.com/slackerchris/fellowship-libs?tag=v0.6.1#a1dfe2f75f94e83e28866f056f731794f7462a38"
@@ -3456,6 +3435,27 @@ name = "static_assertions"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
+
+[[package]]
+name = "sting"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "fellowship-theme",
+ "fs2",
+ "iced",
+ "iced_core",
+ "iced_graphics",
+ "regex",
+ "rfd",
+ "rustxt-core",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "two-face",
+ "unicode-script",
+ "webbrowser",
+]
 
 [[package]]
 name = "strict-num"

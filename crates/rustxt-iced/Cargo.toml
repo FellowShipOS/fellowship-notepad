@@ -1,5 +1,5 @@
 [package]
-name = "fellowship-notepad"
+name = "sting"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -34,36 +34,36 @@ iced_core = "0.14"
 
 # Debian/Ubuntu package (cargo-deb). Paths are relative to this manifest.
 [package.metadata.deb]
-name = "fellowship-notepad"
+name = "sting"
 maintainer = "FellowshipOS contributors"
 copyright = "2026, Talal A. Alsubaie and FellowshipOS contributors"
 license-file = ["../../LICENSE", "0"]
 extended-description = """\
-Fellowship Notepad is a recoverable tabbed text editor with native syntax highlighting and Markdown preview.
+Sting is a recoverable tabbed text editor with native syntax highlighting and Markdown preview.
 Built with Rust and Iced for Linux, Windows and macOS."""
 section = "editors"
 priority = "optional"
 depends = "$auto, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libx11-6, libx11-xcb1, libxcursor1, libxi6, fontconfig"
 recommends = "xdg-desktop-portal"
 assets = [
-  ["target/release/fellowship-notepad", "usr/bin/fellowship-notepad", "755"],
-  ["../../data/org.fellowship.Notepad.desktop", "usr/share/applications/", "644"],
-  ["../../data/icons/org.fellowship.Notepad.png", "usr/share/icons/hicolor/512x512/apps/", "644"],
-  ["../../README.md", "usr/share/doc/fellowship-notepad/README.md", "644"],
+  ["target/release/sting", "usr/bin/sting", "755"],
+  ["../../data/org.fellowship.Sting.desktop", "usr/share/applications/", "644"],
+  ["../../data/icons/org.fellowship.Sting.png", "usr/share/icons/hicolor/512x512/apps/", "644"],
+  ["../../README.md", "usr/share/doc/sting/README.md", "644"],
 ]
 
 # Fedora package (cargo-generate-rpm). Paths are relative to the workspace root.
 [package.metadata.generate-rpm]
-name = "fellowship-notepad"
+name = "sting"
 summary = "Recoverable native text editor with syntax highlighting and Markdown preview"
 license = "MIT"
 url = "https://github.com/slackerchris/fellowship-notepad"
 assets = [
-  { source = "target/release/fellowship-notepad", dest = "/usr/bin/fellowship-notepad", mode = "755" },
-  { source = "data/org.fellowship.Notepad.desktop", dest = "/usr/share/applications/org.fellowship.Notepad.desktop", mode = "644" },
-  { source = "data/icons/org.fellowship.Notepad.png", dest = "/usr/share/icons/hicolor/512x512/apps/org.fellowship.Notepad.png", mode = "644" },
-  { source = "LICENSE", dest = "/usr/share/licenses/fellowship-notepad/LICENSE", mode = "644", doc = true },
-  { source = "README.md", dest = "/usr/share/doc/fellowship-notepad/README.md", mode = "644", doc = true },
+  { source = "target/release/sting", dest = "/usr/bin/sting", mode = "755" },
+  { source = "data/org.fellowship.Sting.desktop", dest = "/usr/share/applications/org.fellowship.Sting.desktop", mode = "644" },
+  { source = "data/icons/org.fellowship.Sting.png", dest = "/usr/share/icons/hicolor/512x512/apps/org.fellowship.Sting.png", mode = "644" },
+  { source = "LICENSE", dest = "/usr/share/licenses/sting/LICENSE", mode = "644", doc = true },
+  { source = "README.md", dest = "/usr/share/doc/sting/README.md", mode = "644", doc = true },
 ]
 
 # These libraries are loaded dynamically, so automatic ELF scanning misses them.

@@ -1,19 +1,19 @@
 #!/bin/sh
-# Fellowship Notepad quick install for Linux on x86_64:
+# Sting quick install for Linux on x86_64:
 #
-#   curl -fsSL https://raw.githubusercontent.com/slackerchris/fellowship-notepad/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/slackerchris/sting/main/install.sh | sh
 #
 # Downloads the latest release built for your distro, checks it against the
 # release's SHA256SUMS, and installs it with pacman, apt or dnf. On any other
 # Linux it unpacks the tarball into ~/.local instead. Nothing is compiled and
 # nothing outside the package is touched.
 #
-#   FELLOWSHIP_NOTEPAD_VERSION=0.1.0    install that release instead of the latest
-#   FELLOWSHIP_NOTEPAD_INSTALL=tarball  use the tarball even when a package would fit
-#   PREFIX=/opt/fellowship-notepad      where the tarball install goes (default ~/.local)
+#   STING_VERSION=0.1.0    install that release instead of the latest
+#   STING_INSTALL=tarball  use the tarball even when a package would fit
+#   PREFIX=/opt/sting      where the tarball install goes (default ~/.local)
 set -eu
 
-repo="slackerchris/fellowship-notepad"
+repo="slackerchris/sting"
 
 say()  { printf '%s\n' "$*"; }
 fail() { say "install.sh: $*" >&2; exit 1; }
@@ -47,7 +47,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT INT TERM
 
 # Which release ---------------------------------------------------------------
-version="${FELLOWSHIP_NOTEPAD_VERSION:-}"
+version="${STING_VERSION:-}"
 if [ -z "$version" ]; then
   fetch "https://api.github.com/repos/$repo/releases/latest" "$tmp/release.json"
   version="$(latest_version "$tmp/release.json")"
@@ -56,7 +56,7 @@ fi
 base="https://github.com/$repo/releases/download/v$version"
 
 # Which package ---------------------------------------------------------------
-kind="${FELLOWSHIP_NOTEPAD_INSTALL:-}"
+kind="${STING_INSTALL:-}"
 if [ -z "$kind" ]; then
   if command -v pacman >/dev/null 2>&1; then kind=pacman
   elif command -v apt-get >/dev/null 2>&1 && command -v dpkg >/dev/null 2>&1; then kind=deb
@@ -65,15 +65,15 @@ if [ -z "$kind" ]; then
   fi
 fi
 case "$kind" in
-  pacman)  file="fellowship-notepad-$version-1-x86_64.pkg.tar.zst" ;;
-  deb)     file="fellowship-notepad_$version-1_amd64.deb" ;;
-  rpm)     file="fellowship-notepad-$version-1.x86_64.rpm" ;;
-  tarball) file="fellowship-notepad-$version-x86_64-linux.tar.gz" ;;
-  *)       fail "FELLOWSHIP_NOTEPAD_INSTALL must be pacman, deb, rpm or tarball" ;;
+  pacman)  file="sting-$version-1-x86_64.pkg.tar.zst" ;;
+  deb)     file="sting_$version-1_amd64.deb" ;;
+  rpm)     file="sting-$version-1.x86_64.rpm" ;;
+  tarball) file="sting-$version-x86_64-linux.tar.gz" ;;
+  *)       fail "STING_INSTALL must be pacman, deb, rpm or tarball" ;;
 esac
 
 # Download and verify ----------------------------------------------------------
-say "Downloading Fellowship Notepad $version ($file)"
+say "Downloading Sting $version ($file)"
 fetch "$base/$file" "$tmp/$file" || fail "could not download $base/$file (is v$version a published release?)"
 fetch "$base/SHA256SUMS" "$tmp/SHA256SUMS" || fail "could not download $base/SHA256SUMS"
 expected="$(grep " $file\$" "$tmp/SHA256SUMS" | cut -d' ' -f1)"
@@ -83,14 +83,14 @@ actual="$(sha256sum "$tmp/$file" | cut -d' ' -f1)"
 
 # Install ----------------------------------------------------------------------
 if [ "$kind" != tarball ] && [ -z "$sudo" ] && [ "$(id -u)" -ne 0 ]; then
-  fail "installing a package needs root or sudo. Set FELLOWSHIP_NOTEPAD_INSTALL=tarball for a per-user install."
+  fail "installing a package needs root or sudo. Set STING_INSTALL=tarball for a per-user install."
 fi
 case "$kind" in
   pacman)  $sudo pacman -U --noconfirm "$tmp/$file" ;;
   deb)     $sudo apt-get install -y "$tmp/$file" ;;
   rpm)     $sudo dnf install -y "$tmp/$file" ;;
-  tarball) tar -C "$tmp" -xzf "$tmp/$file" && PREFIX="${PREFIX:-$HOME/.local}" sh "$tmp/fellowship-notepad-$version/install.sh" ;;
+  tarball) tar -C "$tmp" -xzf "$tmp/$file" && PREFIX="${PREFIX:-$HOME/.local}" sh "$tmp/sting-$version/install.sh" ;;
 esac
 
 say ""
-say "Fellowship Notepad $version is installed. Find it in your app menu or run: fellowship-notepad"
+say "Sting $version is installed. Find it in your app menu or run: sting"

@@ -1,6 +1,6 @@
 # Upstream provenance and synchronization
 
-Fellowship Notepad is an independent, MIT-licensed derivative of
+Sting is an independent, MIT-licensed derivative of
 [RusTXT](https://github.com/tsubaie/RusTXT), by Talal A. Alsubaie and its
 contributors.
 
@@ -34,7 +34,7 @@ Iced changes are documented in `vendor/README.md`.
    Review upstream `CHANGELOG.md`, migration notes, and vendored crate versions
    before accepting dependency changes.
 5. Record the new upstream tag/commit here and user-visible migration effects
-   in `CHANGELOG.md`. Never retag a Fellowship Notepad release to move its
+   in `CHANGELOG.md`. Never retag a Sting release to move its
    baseline.
 
 The application uses its own configuration and recovery directories. It does

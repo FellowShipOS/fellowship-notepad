@@ -55,9 +55,9 @@ pub fn run() -> iced::Result {
         Ok(Some(instance)) => instance,
         Ok(None) => return Ok(()),
         Err(error) => {
-            eprintln!("Fellowship Notepad: {error}");
+            eprintln!("Sting: {error}");
             rfd::MessageDialog::new()
-                .set_title("Fellowship Notepad could not start")
+                .set_title("Sting could not start")
                 .set_description(&error)
                 .set_level(rfd::MessageLevel::Error)
                 .show();
@@ -67,9 +67,9 @@ pub fn run() -> iced::Result {
     let app = match App::new(paths, arguments, instance) {
         Ok(app) => app,
         Err(error) => {
-            eprintln!("Fellowship Notepad: {error}");
+            eprintln!("Sting: {error}");
             rfd::MessageDialog::new()
-                .set_title("Fellowship Notepad could not start")
+                .set_title("Sting could not start")
                 .set_description(&error)
                 .set_level(rfd::MessageLevel::Error)
                 .show();
@@ -109,7 +109,7 @@ pub fn run() -> iced::Result {
         exit_on_close_request: false,
         #[cfg(target_os = "linux")]
         platform_specific: window::settings::PlatformSpecific {
-            application_id: "org.fellowship.Notepad".into(),
+            application_id: "org.fellowship.Sting".into(),
             ..Default::default()
         },
         ..Default::default()
@@ -309,12 +309,12 @@ impl App {
             .get(self.active)
             .map(|d| {
                 format!(
-                    "{}{} — Fellowship Notepad",
+                    "{}{} — Sting",
                     if d.state.dirty { "*" } else { "" },
                     d.state.title
                 )
             })
-            .unwrap_or_else(|| "Fellowship Notepad".into())
+            .unwrap_or_else(|| "Sting".into())
     }
     fn theme(&self) -> Option<Theme> {
         self.theme.clone()

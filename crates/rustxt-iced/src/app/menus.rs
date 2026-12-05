@@ -95,7 +95,7 @@ impl App {
             Menu::Settings => vec![
                 ("Settings…", "Ctrl+,", Message::Settings),
                 ("", "", Message::CloseMenu),
-                ("About Fellowship Notepad", "", Message::About),
+                ("About Sting", "", Message::About),
             ],
             Menu::Zoom => vec![
                 ("Zoom in", "Ctrl++", Message::ZoomBy(10)),

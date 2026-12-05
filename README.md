@@ -1,4 +1,6 @@
-# Fellowship Notepad
+# Sting
+
+Formerly Fellowship Notepad (renamed in 0.2.0).
 
 A native Rust text editor for FellowshipOS and other Linux distributions,
 inspired by Windows 11 Notepad with lightweight programming features. Built
@@ -31,14 +33,14 @@ project system, embedded terminal, Electron, Chromium or compositor coupling.
 Rust 1.89 or newer is required.
 
 ```sh
-cargo run --release -p fellowship-notepad
-cargo run --release -p fellowship-notepad -- notes.txt README.md
+cargo run --release -p sting
+cargo run --release -p sting -- notes.txt README.md
 ```
 
 FellowshipOS integration is optional:
 
 ```sh
-cargo run --release -p fellowship-notepad --features fellowship
+cargo run --release -p sting --features fellowship
 ```
 
 On Debian/Ubuntu, install the native build prerequisites:
@@ -55,11 +57,11 @@ in the default browser.
 
 ## Configuration and recovery
 
-Linux configuration is `~/.config/fellowship-notepad/config.toml`; recovery is
-`~/.local/share/fellowship-notepad/session.db`. Custom standalone themes are
-TOML files under `~/.config/fellowship-notepad/themes/`.
+Linux configuration is `~/.config/sting/config.toml`; recovery is
+`~/.local/share/sting/session.db`. Custom standalone themes are
+TOML files under `~/.config/sting/themes/`.
 
-Set `FELLOWSHIP_NOTEPAD_DATA_DIR` to isolate the recovery database for testing.
+Set `STING_DATA_DIR` to isolate the recovery database for testing.
 The app does not share or migrate RusTXT's writable database. See
 [docs/configuration.md](docs/configuration.md) and [SECURITY.md](SECURITY.md).
 
@@ -70,13 +72,13 @@ highlighting can be disabled without changing any other editor behavior.
 
 ```sh
 make check                 # fmt, clippy, tests; standalone and Fellowship
-make build                 # release binary at target/release/fellowship-notepad
+make build                 # release binary at target/release/sting
 make e2e                   # real X11 windows under Xvfb; see CONTRIBUTING.md
 ```
 
 ## License and upstream
 
-MIT. RusTXT copyright (c) 2026 Talal A. Alsubaie; Fellowship Notepad changes
+MIT. RusTXT copyright (c) 2026 Talal A. Alsubaie; Sting changes
 are by FellowshipOS contributors. Vendored Iced components retain their MIT
 licenses. See [LICENSE](LICENSE), [UPSTREAM.md](UPSTREAM.md), and the
 [reuse audit](docs/upstream-audit.md).

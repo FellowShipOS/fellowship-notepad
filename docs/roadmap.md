@@ -1,4 +1,4 @@
-# Fellowship Notepad roadmap
+# Sting roadmap
 
 ## Phase 1 — audited foundation and federation
 
@@ -29,7 +29,7 @@
 
 ## Later, only when justified
 
-- Regenerate and review Notepad golden screenshots with CI's `update_goldens`
+- Regenerate and review Sting golden screenshots with CI's `update_goldens`
   workflow; stale RusTXT references were removed rather than allowed to fail.
 - Additional syntax definitions through the language registry.
 - Markdown local-image loading and print-direct rendering after native tests.
@@ -41,5 +41,5 @@
 
 FellowshipOS assigned MIT licensing to fellowship-libs on 2026-12-05. The root
 LICENSE and per-crate metadata were released as `fellowship-libs v0.6.1`
-(`a1dfe2f75f94e83e28866f056f731794f7462a38`), and Notepad pins that tag.
+(`a1dfe2f75f94e83e28866f056f731794f7462a38`), and Sting pins that tag.
 No cargo-deny license exception is used.

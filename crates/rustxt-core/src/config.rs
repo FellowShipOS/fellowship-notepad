@@ -1,9 +1,9 @@
 //! User configuration and theme resolution. Tauri-free.
 //!
-//! Everything the user can tune lives in `$XDG_CONFIG_HOME/fellowship-notepad/config.toml`
-//! (normally `~/.config/fellowship-notepad/config.toml`), following the same convention as
+//! Everything the user can tune lives in `$XDG_CONFIG_HOME/sting/config.toml`
+//! (normally `~/.config/sting/config.toml`), following the same convention as
 //! every other desktop application. Custom themes are TOML files in
-//! `~/.config/fellowship-notepad/themes/`. Integrated FellowshipOS builds also
+//! `~/.config/sting/themes/`. Integrated FellowshipOS builds also
 //! follow the shared desktop theme.
 
 use crate::desktop::TitlebarMode;
@@ -15,7 +15,7 @@ use std::{
 };
 
 pub const CONFIG_HEADER: &str = "\
-# Fellowship Notepad configuration.
+# Sting configuration.
 #
 # appearance.theme: \"system\" (the system light/dark setting), \"light\",
 #   \"dark\", or the name of a file in the themes/ directory next to this file
@@ -29,7 +29,7 @@ pub const CONFIG_HEADER: &str = "\
 # window.title_bar: \"auto\" hides the native title bar on tiling compositors such
 #   as Hyprland and keeps it elsewhere; \"show\" and \"hide\" force it.
 #
-# Changes made here apply immediately while Fellowship Notepad is running.
+# Changes made here apply immediately while Sting is running.
 
 ";
 
@@ -120,19 +120,19 @@ impl Config {
     }
 }
 
-/// Where Fellowship Notepad's own files live.
+/// Where Sting's own files live.
 #[derive(Debug, Clone)]
 pub struct Paths {
-    /// `~/.config/fellowship-notepad`
+    /// `~/.config/sting`
     pub config_dir: PathBuf,
-    /// `~/.local/share/fellowship-notepad`
+    /// `~/.local/share/sting`
     pub data_dir: PathBuf,
-    /// `~/.cache/fellowship-notepad`
+    /// `~/.cache/sting`
     pub cache_dir: PathBuf,
 }
 
 impl Paths {
-    /// Standard XDG locations under `fellowship-notepad`.
+    /// Standard XDG locations under `sting`.
     /// The same layout is used on macOS so the config is where users expect a
     /// dotfile-style editor to keep it.
     pub fn discover() -> Self {
@@ -147,9 +147,9 @@ impl Paths {
                 .unwrap_or_else(|| home.join(fallback))
         };
         let mut paths = Self {
-            config_dir: xdg("XDG_CONFIG_HOME", ".config").join("fellowship-notepad"),
-            data_dir: xdg("XDG_DATA_HOME", ".local/share").join("fellowship-notepad"),
-            cache_dir: xdg("XDG_CACHE_HOME", ".cache").join("fellowship-notepad"),
+            config_dir: xdg("XDG_CONFIG_HOME", ".config").join("sting"),
+            data_dir: xdg("XDG_DATA_HOME", ".local/share").join("sting"),
+            cache_dir: xdg("XDG_CACHE_HOME", ".cache").join("sting"),
         };
         #[cfg(target_os = "windows")]
         {
@@ -159,14 +159,33 @@ impl Paths {
             let local = std::env::var_os("LOCALAPPDATA")
                 .map(PathBuf::from)
                 .unwrap_or_else(|| home.join("AppData/Local"));
-            paths.config_dir = roaming.join("fellowship-notepad");
-            paths.data_dir = local.join("fellowship-notepad");
-            paths.cache_dir = local.join("fellowship-notepad/cache");
+            paths.config_dir = roaming.join("sting");
+            paths.data_dir = local.join("sting");
+            paths.cache_dir = local.join("sting/cache");
         }
-        if let Some(data) = std::env::var_os("FELLOWSHIP_NOTEPAD_DATA_DIR") {
+        if let Some(data) = std::env::var_os("STING_DATA_DIR") {
             paths.data_dir = PathBuf::from(data);
         }
+        paths.adopt_previous_name();
         paths
+    }
+
+    /// Sting was called Fellowship Notepad up to 0.1.0. Carry its settings,
+    /// themes and recovery database over the first time the new directories
+    /// are missing, so open tabs and unsaved text survive the rename.
+    fn adopt_previous_name(&self) {
+        for dir in [&self.config_dir, &self.data_dir] {
+            let old = dir.with_file_name("fellowship-notepad");
+            if !dir.exists() && old.is_dir() {
+                if let Err(error) = std::fs::rename(&old, dir) {
+                    eprintln!(
+                        "Sting: could not move {} to {}: {error}",
+                        old.display(),
+                        dir.display()
+                    );
+                }
+            }
+        }
     }
 
     /// Recovery database location.
@@ -393,9 +412,9 @@ mod tests {
 
     fn paths(root: &Path) -> Paths {
         Paths {
-            config_dir: root.join("config/fellowship-notepad"),
-            data_dir: root.join("data/fellowship-notepad"),
-            cache_dir: root.join("cache/fellowship-notepad"),
+            config_dir: root.join("config/sting"),
+            data_dir: root.join("data/sting"),
+            cache_dir: root.join("cache/sting"),
         }
     }
 
@@ -425,7 +444,7 @@ mod tests {
         save(&paths, &config).unwrap();
         assert!(fs::read_to_string(paths.config_file())
             .unwrap()
-            .starts_with("# Fellowship Notepad configuration."));
+            .starts_with("# Sting configuration."));
         assert_eq!(load(&paths).config, config);
 
         fs::write(paths.config_file(), "[appearance]\nzoom = 900\n").unwrap();

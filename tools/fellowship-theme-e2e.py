@@ -25,7 +25,7 @@ text = "#24332d"
 accent = "#315f55"
 '''
 
-with tempfile.TemporaryDirectory(prefix='fellowship-notepad-theme-') as temp:
+with tempfile.TemporaryDirectory(prefix='sting-theme-') as temp:
     root = Path(temp)
     themes = root / 'themes'
     themes.mkdir()
@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory(prefix='fellowship-notepad-theme-') as temp:
         app = h.app
         h.step('Fellowship shared theme starts in dark mode')
         app.launch()
-        config = root / 'config/fellowship-notepad/config.toml'
+        config = root / 'config/sting/config.toml'
         app.wait_for(lambda: config.exists() and 'theme = "fellowship"' in config.read_text(), 'Fellowship theme was not selected')
         dark = stable_capture(app, 'dark')
 

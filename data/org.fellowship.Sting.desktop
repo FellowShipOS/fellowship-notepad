@@ -1,13 +1,13 @@
 [Desktop Entry]
 Type=Application
-Name=Fellowship Notepad
+Name=Sting
 GenericName=Text Editor
 Comment=Recoverable tabbed text editing with syntax highlighting and Markdown preview
-Exec=fellowship-notepad %F
-Icon=org.fellowship.Notepad
+Exec=sting %F
+Icon=org.fellowship.Sting
 Terminal=false
 Categories=Utility;TextEditor;
 MimeType=text/plain;text/markdown;text/x-python;text/x-rust;text/x-c;text/x-c++;application/json;application/toml;application/x-yaml;text/css;text/html;application/javascript;application/sql;application/x-shellscript;application/x-powershell;
 Keywords=text;editor;notepad;markdown;syntax;recovery;
 StartupNotify=true
-StartupWMClass=org.fellowship.Notepad
+StartupWMClass=org.fellowship.Sting
