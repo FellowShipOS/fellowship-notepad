@@ -12,7 +12,7 @@ use std::{
 };
 
 /// Time to wait after the last event before notifying, so a burst of writes
-/// (Omarchy rewrites every themed file on a theme change) becomes one reload.
+/// (editors often write a file in several steps) becomes one reload.
 const QUIET_PERIOD: Duration = Duration::from_millis(200);
 
 /// Keeps the watcher alive; drop it to stop watching.

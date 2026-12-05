@@ -19,7 +19,7 @@ from [RusTXT v0.6.0](UPSTREAM.md) and its native Iced editing/recovery engine.
 - Markdown Source, Split and Preview modes (`Ctrl+Shift+M`), rendered by native
   Iced widgets. Preview does not load remote images; external links are limited
   to HTTP, HTTPS and mailto and open only after a click.
-- System, light, dark, Omarchy and custom themes on other desktops. The
+- System, light, dark and custom themes on other desktops. The
   Fellowship build follows the shared FellowshipOS theme and updates after an
   applied theme/mode change without restarting.
 

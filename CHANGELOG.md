@@ -1,5 +1,10 @@
 # Fellowship Notepad changelog
 
+## Unreleased
+
+- Remove RusTXT's Omarchy theme support. `system` is now the standalone
+  default; existing `auto` and `omarchy` settings are read as `system`.
+
 ## 0.1.0 — 2026-12-05
 
 Initial independent FellowshipOS application, derived from RusTXT v0.6.0

@@ -21,7 +21,7 @@ page or an explicitly clicked external link.
 | Search | Find/replace, regex captures, match options and navigation | Preserve |
 | Native dialogs | `rfd`/XDG portal file dialogs | Preserve |
 | Configuration | Watched TOML file, live appearance reload, zoom, wrap, status bar and font | Extend additively for programming options; use independent Fellowship Notepad paths |
-| Themes | System/light/dark/Omarchy/custom palettes and live reload | Retain for standalone use; add optional shared `fellowship-theme` adapter, not another theme format |
+| Themes | System/light/dark/Omarchy/custom palettes and live reload | Retain system/light/dark/custom for standalone use (Omarchy removed after 0.1.0); add optional shared `fellowship-theme` adapter, not another theme format |
 | Frontend | Windows-like in-window File/Edit/View/Settings menus and tab strip | Retain and refine, adding language and Markdown controls |
 | Testing | Core/unit tests, renderer regressions, real-window recovery/editing tests, CI and packaging | Keep gates and add language, Markdown, theme fallback and package tests |
 

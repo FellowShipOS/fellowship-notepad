@@ -10,7 +10,7 @@ repository.workspace = true
 [features]
 default = []
 # FellowshipOS shared themes and fonts. Standalone builds remain neutral and
-# retain system, light/dark, Omarchy and custom theme support.
+# retain system, light/dark and custom theme support.
 fellowship = ["dep:fellowship-theme"]
 
 [dependencies]

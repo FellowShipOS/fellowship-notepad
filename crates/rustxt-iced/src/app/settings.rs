@@ -264,7 +264,7 @@ impl App {
             desktop::TitlebarMode::Show => "show",
             desktop::TitlebarMode::Hide => "hide",
         };
-        let mut themes: Vec<String> = ["auto", "system", "light", "dark", "omarchy"]
+        let mut themes: Vec<String> = ["system", "light", "dark"]
             .into_iter()
             .map(str::to_owned)
             .collect();
@@ -279,7 +279,6 @@ impl App {
                 "system" => "System",
                 "light" => "Light",
                 "dark" => "Dark",
-                "omarchy" => "Omarchy",
                 "show" => "Always show",
                 "hide" => "Always hide",
                 _ => value,
@@ -307,10 +306,7 @@ impl App {
             let mut result = choice(value);
             result.label = match value {
                 "fellowship" => "Follow FellowshipOS theme".into(),
-                "auto" if self.paths.omarchy_available() => "Automatic (Omarchy theme)".into(),
-                "auto" => "Automatic (system setting)".into(),
                 "system" => "Use system setting".into(),
-                "omarchy" => "Follow Omarchy theme".into(),
                 "light" | "dark" => result.label,
                 _ => format!("Custom: {value}"),
             };
@@ -322,11 +318,7 @@ impl App {
                 setting(
                     colors,
                     "App theme",
-                    if self.config.appearance.theme == "auto" && self.paths.omarchy_available() {
-                        "Following the active Omarchy theme".into()
-                    } else {
-                        String::new()
-                    },
+                    String::new(),
                     pick_list(
                         themes
                             .iter()
@@ -494,7 +486,7 @@ impl App {
             text_settings,
             space::vertical().height(12),
             text("Configuration files").size(UI).font(bold_font()),
-            text("Edits made to these files, and Omarchy theme changes, apply immediately.")
+            text("Edits made to these files apply immediately.")
                 .size(UI)
                 .style(move |theme| text::Style {
                     color: Some(colors.get(theme).foreground.scale_alpha(0.55))

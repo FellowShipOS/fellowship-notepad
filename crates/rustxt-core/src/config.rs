@@ -3,8 +3,8 @@
 //! Everything the user can tune lives in `$XDG_CONFIG_HOME/fellowship-notepad/config.toml`
 //! (normally `~/.config/fellowship-notepad/config.toml`), following the same convention as
 //! every other desktop application. Custom themes are TOML files in
-//! `~/.config/fellowship-notepad/themes/`. On Omarchy the active theme's `colors.toml`
-//! is read directly, so Fellowship Notepad follows the desktop theme with no setup.
+//! `~/.config/fellowship-notepad/themes/`. Integrated FellowshipOS builds also
+//! follow the shared desktop theme.
 
 use crate::desktop::TitlebarMode;
 use crate::files;
@@ -17,10 +17,9 @@ use std::{
 pub const CONFIG_HEADER: &str = "\
 # Fellowship Notepad configuration.
 #
-# appearance.theme: \"auto\" (Omarchy theme when available, otherwise the system
-#   light/dark setting), \"system\", \"light\", \"dark\", \"omarchy\", or the name of a
-#   file in the themes/ directory next to this file (without .toml). Integrated
-#   FellowshipOS builds also accept \"fellowship\".
+# appearance.theme: \"system\" (the system light/dark setting), \"light\",
+#   \"dark\", or the name of a file in the themes/ directory next to this file
+#   (without .toml). Integrated FellowshipOS builds also accept \"fellowship\".
 # appearance.zoom: editor zoom percentage, 10-500.
 # programming.syntax_highlighting: true enables native syntax colors.
 # editor.font: one font family, optionally followed by a size in points, such
@@ -53,7 +52,7 @@ pub struct Appearance {
 impl Default for Appearance {
     fn default() -> Self {
         Self {
-            theme: "auto".into(),
+            theme: "system".into(),
             zoom: 100,
         }
     }
@@ -113,14 +112,15 @@ impl Default for WindowConfig {
 impl Config {
     pub fn normalized(mut self) -> Self {
         self.appearance.zoom = self.appearance.zoom.clamp(10, 500);
-        if self.appearance.theme.trim().is_empty() {
-            self.appearance.theme = "auto".into();
+        // "auto" and "omarchy" came from RusTXT; both now mean the system setting.
+        if matches!(self.appearance.theme.trim(), "" | "auto" | "omarchy") {
+            self.appearance.theme = "system".into();
         }
         self
     }
 }
 
-/// Where Fellowship Notepad's own files and the Omarchy theme state live.
+/// Where Fellowship Notepad's own files live.
 #[derive(Debug, Clone)]
 pub struct Paths {
     /// `~/.config/fellowship-notepad`
@@ -129,12 +129,10 @@ pub struct Paths {
     pub data_dir: PathBuf,
     /// `~/.cache/fellowship-notepad`
     pub cache_dir: PathBuf,
-    /// `~/.local/state/omarchy/current/theme`
-    pub omarchy_theme_dir: PathBuf,
 }
 
 impl Paths {
-    /// Standard XDG locations: `~/.config/fellowship-notepad` and the Omarchy theme state.
+    /// Standard XDG locations under `fellowship-notepad`.
     /// The same layout is used on macOS so the config is where users expect a
     /// dotfile-style editor to keep it.
     pub fn discover() -> Self {
@@ -152,7 +150,6 @@ impl Paths {
             config_dir: xdg("XDG_CONFIG_HOME", ".config").join("fellowship-notepad"),
             data_dir: xdg("XDG_DATA_HOME", ".local/share").join("fellowship-notepad"),
             cache_dir: xdg("XDG_CACHE_HOME", ".cache").join("fellowship-notepad"),
-            omarchy_theme_dir: xdg("XDG_STATE_HOME", ".local/state").join("omarchy/current/theme"),
         };
         #[cfg(target_os = "windows")]
         {
@@ -185,17 +182,11 @@ impl Paths {
         self.config_dir.join("themes")
     }
 
-    pub fn omarchy_available(&self) -> bool {
-        self.omarchy_theme_dir.join("colors.toml").is_file()
-    }
-
     /// Directories worth watching for live reloads. Follows the config file's
     /// symlink so edits to a dotfiles-managed target are noticed too. The
     /// config and themes directories are listed whether or not they exist
     /// yet: [`crate::watch::watch`] picks a missing directory up once it is
-    /// created, so a themes/ folder made after startup is watched too. The
-    /// Omarchy directories are only listed when present, to avoid watching
-    /// an unrelated ancestor on desktops without Omarchy.
+    /// created, so a themes/ folder made after startup is watched too.
     pub fn watch_dirs(&self) -> Vec<PathBuf> {
         let mut dirs = vec![self.config_dir.clone(), self.themes_dir()];
         if let Ok(real) = fs::canonicalize(self.config_file()) {
@@ -203,10 +194,6 @@ impl Paths {
                 dirs.push(parent.to_path_buf());
             }
         }
-        if let Some(current) = self.omarchy_theme_dir.parent() {
-            dirs.push(current.to_path_buf());
-        }
-        dirs.push(self.omarchy_theme_dir.clone());
         dirs.sort();
         dirs.dedup();
         dirs.into_iter()
@@ -302,7 +289,7 @@ impl Palette {
 pub struct ResolvedTheme {
     /// What the config asked for.
     pub requested: String,
-    /// "system", "light", "dark", "omarchy", "custom" or "fallback".
+    /// "system", "light", "dark", "custom" or "fallback".
     pub source: String,
     /// "light", "dark" or "system" (let the OS preference decide).
     pub mode: String,
@@ -336,14 +323,6 @@ impl ResolvedTheme {
 pub fn resolve_theme(requested: &str, paths: &Paths) -> ResolvedTheme {
     match requested {
         "system" | "light" | "dark" => ResolvedTheme::builtin(requested, requested),
-        "auto" => {
-            if paths.omarchy_available() {
-                omarchy_theme("auto", paths)
-            } else {
-                ResolvedTheme::builtin("auto", "system")
-            }
-        }
-        "omarchy" => omarchy_theme("omarchy", paths),
         name => {
             // The name becomes a file name under themes/, never a path: a
             // separator or `..` would reach outside that directory.
@@ -381,30 +360,6 @@ fn is_theme_name(name: &str) -> bool {
         && !name.contains('\0')
 }
 
-fn omarchy_theme(requested: &str, paths: &Paths) -> ResolvedTheme {
-    // A theme may ship an explicit fellowship-notepad.toml; otherwise derive from colors.toml.
-    let explicit = paths.omarchy_theme_dir.join("fellowship-notepad.toml");
-    let palette = if explicit.is_file() {
-        read_palette(&explicit)
-    } else {
-        fs::read_to_string(paths.omarchy_theme_dir.join("colors.toml"))
-            .map_err(|e| e.to_string())
-            .and_then(|text| palette_from_omarchy_colors(&text))
-    };
-    match palette {
-        Ok(palette) => ResolvedTheme {
-            requested: requested.into(),
-            source: "omarchy".into(),
-            mode: palette.mode.clone(),
-            palette: Some(palette),
-            note: None,
-        },
-        Err(error) => {
-            ResolvedTheme::fallback(requested, format!("Omarchy theme unavailable: {error}"))
-        }
-    }
-}
-
 fn read_palette(path: &Path) -> Result<Palette, String> {
     let text = fs::read_to_string(path).map_err(|e| e.to_string())?;
     let palette: Palette = toml::from_str(&text).map_err(|e| e.message().to_string())?;
@@ -412,28 +367,6 @@ fn read_palette(path: &Path) -> Result<Palette, String> {
         Ok(palette)
     } else {
         Err("a theme needs mode (\"dark\" or \"light\"), background and foreground".into())
-    }
-}
-
-/// Map an Omarchy `colors.toml` onto Fellowship Notepad's palette.
-pub fn palette_from_omarchy_colors(text: &str) -> Result<Palette, String> {
-    let table: toml::Table = toml::from_str(text).map_err(|e| e.message().to_string())?;
-    let get = |key: &str| table.get(key).and_then(|v| v.as_str()).map(str::to_string);
-    let palette = Palette {
-        mode: get("mode").unwrap_or_else(|| "dark".into()),
-        background: get("background").ok_or("colors.toml has no background")?,
-        chrome: get("dark_background"),
-        foreground: get("foreground").ok_or("colors.toml has no foreground")?,
-        muted: get("dark_foreground").or_else(|| get("muted")),
-        accent: get("accent").or_else(|| get("blue")),
-        selection: get("selection"),
-        border: get("lighter_background"),
-        menu: get("lighter_background"),
-    };
-    if palette.valid() {
-        Ok(palette)
-    } else {
-        Err("colors.toml is missing mode, background or foreground".into())
     }
 }
 
@@ -458,25 +391,11 @@ pub fn list_custom_themes(paths: &Paths) -> Vec<String> {
 mod tests {
     use super::*;
 
-    const OMARCHY_COLORS: &str = r##"
-mode = "dark"
-accent = "#89b4fa"
-selection = "#45475a"
-muted = "#585b70"
-background = "#1e1e2e"
-dark_background = "#161622"
-lighter_background = "#313244"
-foreground = "#cdd6f4"
-dark_foreground = "#6c7086"
-blue = "#89b4fa"
-"##;
-
     fn paths(root: &Path) -> Paths {
         Paths {
             config_dir: root.join("config/fellowship-notepad"),
             data_dir: root.join("data/fellowship-notepad"),
             cache_dir: root.join("cache/fellowship-notepad"),
-            omarchy_theme_dir: root.join("state/omarchy/current/theme"),
         }
     }
 
@@ -491,7 +410,7 @@ blue = "#89b4fa"
                 error: None
             }
         );
-        assert_eq!(loaded.config.appearance.theme, "auto");
+        assert_eq!(loaded.config.appearance.theme, "system");
     }
 
     #[test]
@@ -499,7 +418,7 @@ blue = "#89b4fa"
         let dir = tempfile::tempdir().unwrap();
         let paths = paths(dir.path());
         let mut config = Config::default();
-        config.appearance.theme = "omarchy".into();
+        config.appearance.theme = "dark".into();
         config.appearance.zoom = 130;
         config.editor.word_wrap = false;
         config.window.title_bar = TitlebarMode::Hide;
@@ -531,43 +450,22 @@ blue = "#89b4fa"
     }
 
     #[test]
-    fn omarchy_colors_map_onto_palette() {
-        let palette = palette_from_omarchy_colors(OMARCHY_COLORS).unwrap();
-        assert_eq!(palette.mode, "dark");
-        assert_eq!(palette.background, "#1e1e2e");
-        assert_eq!(palette.chrome.as_deref(), Some("#161622"));
-        assert_eq!(palette.accent.as_deref(), Some("#89b4fa"));
-        assert_eq!(palette.muted.as_deref(), Some("#6c7086"));
-        assert_eq!(palette.menu.as_deref(), Some("#313244"));
-    }
-
-    #[test]
-    fn auto_prefers_omarchy_when_present_and_system_otherwise() {
+    fn rustxt_auto_and_omarchy_choices_become_system() {
         let dir = tempfile::tempdir().unwrap();
         let paths = paths(dir.path());
-        assert_eq!(resolve_theme("auto", &paths).mode, "system");
-
-        fs::create_dir_all(&paths.omarchy_theme_dir).unwrap();
-        fs::write(paths.omarchy_theme_dir.join("colors.toml"), OMARCHY_COLORS).unwrap();
-        let resolved = resolve_theme("auto", &paths);
-        assert_eq!(resolved.source, "omarchy");
-        assert_eq!(resolved.palette.unwrap().foreground, "#cdd6f4");
-    }
-
-    #[test]
-    fn explicit_notepad_toml_in_theme_wins_over_derivation() {
-        let dir = tempfile::tempdir().unwrap();
-        let paths = paths(dir.path());
-        fs::create_dir_all(&paths.omarchy_theme_dir).unwrap();
-        fs::write(paths.omarchy_theme_dir.join("colors.toml"), OMARCHY_COLORS).unwrap();
-        fs::write(
-            paths.omarchy_theme_dir.join("fellowship-notepad.toml"),
-            "mode = \"light\"\nbackground = \"#ffffff\"\nforeground = \"#000000\"\n",
-        )
-        .unwrap();
-        let resolved = resolve_theme("omarchy", &paths);
-        assert_eq!(resolved.mode, "light");
-        assert_eq!(resolved.palette.unwrap().background, "#ffffff");
+        fs::create_dir_all(&paths.config_dir).unwrap();
+        for old in ["auto", "omarchy"] {
+            fs::write(
+                paths.config_file(),
+                format!(
+                    "[appearance]
+theme = \"{old}\"
+"
+                ),
+            )
+            .unwrap();
+            assert_eq!(load(&paths).config.appearance.theme, "system", "{old}");
+        }
     }
 
     #[test]
@@ -630,10 +528,6 @@ blue = "#89b4fa"
         let dirs = paths.watch_dirs();
         assert!(dirs.contains(&paths.config_dir), "{dirs:?}");
         assert!(dirs.contains(&paths.themes_dir()), "{dirs:?}");
-        assert!(
-            !dirs.contains(&paths.omarchy_theme_dir),
-            "absent Omarchy directories are not watched: {dirs:?}"
-        );
     }
 
     #[test]

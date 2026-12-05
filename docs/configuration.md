@@ -33,7 +33,7 @@ than silently replaced with a new file.
 
 | Key | Type | Standalone default | Allowed values / behavior |
 |---|---|---|---|
-| `appearance.theme` | string | `"auto"` | `"auto"`, `"system"`, `"light"`, `"dark"`, `"omarchy"`, a custom filename stem, and `"fellowship"` in an integrated build |
+| `appearance.theme` | string | `"system"` | `"system"`, `"light"`, `"dark"`, a custom filename stem, and `"fellowship"` in an integrated build. RusTXT's `"auto"` and `"omarchy"` are read as `"system"` |
 | `appearance.zoom` | integer | `100` | `10`–`500` percent, clamped |
 | `editor.word_wrap` | boolean | `true` | Wrap long lines at the editor width |
 | `editor.font` | string | `""` | One family and optional size, such as `"JetBrains Mono 12"`; empty follows system monospace |
@@ -76,10 +76,8 @@ for interface text and retain the editor's monospace setting.
 
 ## Themes and runtime changes
 
-`system`, `light` and `dark` are built in. `auto` follows Omarchy when its
-theme state is available and the system preference otherwise. `omarchy` reads
-`fellowship-notepad.toml` inside `~/.local/state/omarchy/current/theme/` when
-present, then derives a palette from `colors.toml` otherwise.
+`system`, `light` and `dark` are built in; `system` follows the desktop's
+light/dark preference. RusTXT's Omarchy theme support is not carried over.
 
 In a Fellowship build, `fellowship` calls the tag-pinned shared
 `fellowship-theme` crate. Applying a theme, light/dark mode, font or icon choice
