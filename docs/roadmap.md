@@ -19,10 +19,10 @@
 
 ## Phase 3 — independent distribution
 
-- [ ] Add deterministic Desktop PIN/build scripts and signed-feed publisher
+- [x] Add deterministic Desktop PIN/build scripts and signed-feed publisher
   integration (building/publishing are separate operations).
 - [x] Add application metadata, icon, documentation and standalone packages.
-- [ ] Run locked tests, clippy, both feature configurations, package smoke
+- [x] Run locked tests, clippy, both feature configurations, package smoke
   tests, and real-window session/recovery/Markdown checks.
 - [ ] Tag a release only after its source and package checks pass; publish the
   signed apt feed only as an explicit release operation.
