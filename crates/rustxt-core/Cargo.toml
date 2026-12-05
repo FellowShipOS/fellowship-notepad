@@ -9,7 +9,7 @@ description = "Toolkit-independent core of Fellowship Notepad: documents, recove
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 toml = "1.2"
-rusqlite = { version = "0.37", features = ["bundled"] }
+rusqlite = { version = "0.41", features = ["bundled"] }
 tempfile = "3"
 uuid = { version = "1", features = ["v4"] }
 notify = "8"

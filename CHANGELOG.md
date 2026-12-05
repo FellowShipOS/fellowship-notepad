@@ -18,6 +18,9 @@ Initial independent FellowshipOS application, derived from RusTXT v0.6.0
   no existing RusTXT or user document is silently overwritten.
 - Preserve upstream and vendored-component licensing and document the upstream
   synchronization process.
+- Update rusqlite/libsqlite3-sys to the patched SQLite 3.54 line (Rust 1.89+),
+  URL to 2.5.9+, and yanked transitive dependencies to supported releases before
+  the first release.
 
 Earlier history is upstream history in `docs/rustxt-changelog.md`, not a list of
 previous Fellowship Notepad releases.

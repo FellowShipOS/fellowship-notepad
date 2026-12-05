@@ -6,8 +6,8 @@ default-members = ["crates/rustxt-iced"]
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-# Iced 0.14 requires Rust 1.88.
-rust-version = "1.88"
+# Patched rusqlite 0.41 requires Rust 1.89 (SQLite CVE-2026-119375).
+rust-version = "1.89"
 license = "MIT"
 description = "A native, recoverable FellowshipOS notepad with programming features"
 repository = "https://github.com/slackerchris/fellowship-notepad"

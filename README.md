@@ -28,7 +28,7 @@ project system, embedded terminal, Electron, Chromium or compositor coupling.
 
 ## Build and run
 
-Rust 1.88 or newer is required.
+Rust 1.89 or newer is required.
 
 ```sh
 cargo run --release -p fellowship-notepad

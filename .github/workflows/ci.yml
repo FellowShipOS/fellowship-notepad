@@ -112,16 +112,16 @@ jobs:
 
   msrv:
     # The floor declared as rust-version in Cargo.toml must keep compiling.
-    name: MSRV (Rust 1.88)
+    name: MSRV (Rust 1.89)
     runs-on: ubuntu-22.04
     env:
       # Overrides rust-toolchain.toml for every cargo call in this job.
-      RUSTUP_TOOLCHAIN: 1.88.0
+      RUSTUP_TOOLCHAIN: 1.89.0
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: dtolnay/rust-toolchain@e2a55d2ffb04f378e9626c28d38b36d230d1e12f # v1
         with:
-          toolchain: 1.88.0
+          toolchain: 1.89.0
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           cache-on-failure: true
@@ -130,7 +130,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-0 libwayland-dev libfontconfig1-dev libx11-dev libx11-xcb1 libxcursor1 libxrandr-dev libxi-dev
       - name: Cargo.toml declares the version this job tests
-        run: grep -qx 'rust-version = "1.88"' Cargo.toml
+        run: grep -qx 'rust-version = "1.89"' Cargo.toml
       - name: Check with the minimum supported Rust
         run: cargo check -p rustxt-core -p fellowship-notepad --locked
       - name: Check Fellowship integration with the minimum supported Rust

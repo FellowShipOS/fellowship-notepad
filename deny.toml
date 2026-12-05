@@ -15,7 +15,12 @@ yanked = "deny"
 # transitive ones are the upstream crate's call (iced, winit, ...). Add an
 # advisory id here with a comment to accept it.
 unmaintained = "workspace"
-ignore = []
+ignore = [
+  # Chrono is unmaintained (not a vulnerability) and is also used by the
+  # shared fellowship-theme mode/scheduler API. Replacing it needs a separate
+  # coordinated library migration; there is no safe in-place version upgrade.
+  "RUSTSEC-2026-0543",
+]
 
 [licenses]
 version = 2

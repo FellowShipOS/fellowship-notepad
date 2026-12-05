@@ -32,3 +32,14 @@
 - Additional syntax definitions through the language registry.
 - Markdown local-image loading and print-direct rendering after native tests.
 - Upstream updates through `UPSTREAM.md`, never a wholesale frontend rewrite.
+- Evaluate a maintained date/time crate jointly with fellowship-libs; replacing
+  Chrono only in this app would not remove the shared theme dependency.
+
+## Current publication blocker
+
+`fellowship-theme` v0.6.0 (from fellowship-libs commit `2a334bf`) has no
+`license` manifest field, and fellowship-libs has no repository `LICENSE` file.
+Its license must be chosen and recorded by the FellowshipOS owner before the
+signed apt package is published. Do not silence cargo-deny's `unlicensed` error
+with an assumed license or exception. Technical dependency advisories are
+otherwise resolved in the release candidate.
