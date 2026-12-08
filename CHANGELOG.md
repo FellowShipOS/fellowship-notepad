@@ -1,6 +1,6 @@
 # Sting changelog
 
-## Unreleased
+## 0.2.1 — 2026-12-08
 
 - Update `serde_json` to 1.0.157 for RUSTSEC-2026-0649 (a `RawValue` read from
   a `Map` could hold invalid JSON) and RUSTSEC-2026-0650 (a crafted input could
