@@ -2,4 +2,4 @@
 //! longer checks for or installs releases itself; package managers and the
 //! release page do that.
 
-pub const REPOSITORY: &str = "https://github.com/slackerchris/fellowship-notepad";
+pub const REPOSITORY: &str = "https://github.com/FellowShipOS/fellowship-notepad";

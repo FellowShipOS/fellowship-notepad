@@ -4,7 +4,7 @@
 
 Only the latest Sting release receives fixes. Please do not open a
 public issue for a suspected vulnerability; use [GitHub private vulnerability
-reporting](https://github.com/slackerchris/fellowship-notepad/security/advisories/new).
+reporting](https://github.com/FellowShipOS/fellowship-notepad/security/advisories/new).
 Include the app version, operating system and reproduction steps. Reports are
 handled by the project maintainers as time permits; there is no fixed response
 window.
