@@ -10,11 +10,11 @@ edition = "2021"
 rust-version = "1.89"
 license = "MIT"
 description = "A native, recoverable FellowshipOS notepad with programming features"
-repository = "https://github.com/slackerchris/fellowship-notepad"
+repository = "https://github.com/FellowShipOS/fellowship-notepad"
 
 [workspace.dependencies]
 # Shared theme contract; never replace it with application-local theme files.
-fellowship-theme = { git = "https://github.com/slackerchris/fellowship-libs", tag = "v0.6.1" }
+fellowship-theme = { git = "https://github.com/FellowShipOS/fellowship-libs", tag = "v0.6.1" }
 
 [profile.release]
 lto = "thin"

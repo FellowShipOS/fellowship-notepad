@@ -57,7 +57,7 @@ assets = [
 name = "sting"
 summary = "Recoverable native text editor with syntax highlighting and Markdown preview"
 license = "MIT"
-url = "https://github.com/slackerchris/fellowship-notepad"
+url = "https://github.com/FellowShipOS/fellowship-notepad"
 assets = [
   { source = "target/release/sting", dest = "/usr/bin/sting", mode = "755" },
   { source = "data/org.fellowship.Sting.desktop", dest = "/usr/share/applications/org.fellowship.Sting.desktop", mode = "644" },

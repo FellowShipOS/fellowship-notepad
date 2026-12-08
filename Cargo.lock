@@ -938,7 +938,7 @@ dependencies = [
 [[package]]
 name = "fellowship-theme"
 version = "0.6.1"
-source = "git+https://github.com/slackerchris/fellowship-libs?tag=v0.6.1#a1dfe2f75f94e83e28866f056f731794f7462a38"
+source = "git+https://github.com/FellowShipOS/fellowship-libs?tag=v0.6.1#a1dfe2f75f94e83e28866f056f731794f7462a38"
 dependencies = [
  "chrono",
  "serde",
