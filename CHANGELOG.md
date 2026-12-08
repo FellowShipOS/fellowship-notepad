@@ -1,5 +1,15 @@
 # Sting changelog
 
+## Unreleased
+
+- Update `serde_json` to 1.0.157 for RUSTSEC-2026-0649 (a `RawValue` read from
+  a `Map` could hold invalid JSON) and RUSTSEC-2026-0650 (a crafted input could
+  overflow the stack past the nesting limit). Sting parses JSON only from files
+  it writes in its own data folders (the launch inbox, undo history and
+  per-tab view state), and never as `RawValue`.
+- The repository moved to the FellowShipOS organization; the update checker,
+  packaging and `cargo deny`'s allowed git source follow it.
+
 ## 0.2.0 — 2026-12-05
 
 Fellowship Notepad is now **Sting**.
